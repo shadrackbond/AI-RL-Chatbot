@@ -17,7 +17,7 @@ Development will begin with fictional demo documents, clearly labelled as demons
 
 - **Frontend:** Next.js, TypeScript
 - **Backend:** Python, FastAPI
-- **Database and search:** PostgreSQL, pgvector, full-text search
+- **Database and search:** Supabase (PostgreSQL), pgvector, full-text search
 - **AI model:** Gemini
 
 These technologies are planned; the application has not been scaffolded yet.
@@ -42,6 +42,8 @@ There is no runnable application yet. Required runtime versions, dependency inst
 3. If the sources cannot answer the question, receive clarification or guidance to an available contact route.
 
 ## Roadmap
+
+See the [prioritised GitHub backlog](https://github.com/shadrackbond/AI-RL-Chatbot/issues?q=is%3Aissue%20is%3Aopen) for tasks, acceptance criteria and dependencies. P0 covers the foundation and core chatbot, P1 completes administration and reliability, and P2 covers final validation and handover.
 
 - [ ] Set up the frontend, backend and database.
 - [ ] Create demo sources and implement document ingestion.
