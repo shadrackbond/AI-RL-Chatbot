@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { BackendStatus } from "@/components/backend-status";
+
 const categories = [
   { title: "People", description: "Find staff roles, research interests and contact routes." },
   { title: "Research themes", description: "Explore the questions and ideas behind the research." },
@@ -55,7 +57,10 @@ export default function Home() {
             </p>
           </section>
         </main>
-        <footer className="border-t border-slate-200 py-6 text-sm text-slate-600">CCRI Research Laboratory Chatbot</footer>
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 py-6 text-sm text-slate-600">
+          <p>CCRI Research Laboratory Chatbot</p>
+          <BackendStatus />
+        </footer>
       </div>
     </>
   );

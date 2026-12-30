@@ -2,67 +2,87 @@
 
 An AI assistant that helps visitors, prospective interns and researchers find research-centre information through answers backed by source citations.
 
-**Status:** The frontend scaffold runs locally. Chat, the FastAPI backend and Supabase integration are coming next.
+**Status:** The Next.js frontend and FastAPI backend run locally, with a service connection check. Chat and Supabase integration are coming next.
 
 ## Planned features
 
 - Answer questions about staff, research themes, projects, publications and internships.
-- Show source citations so users can verify answers.
-- Ask for clarification or explain when information is unavailable.
-- Let administrators upload, publish, update and archive sources.
+- Show citations so users can verify answers.
+- Clarify questions or explain when information is unavailable.
+- Let administrators maintain source documents.
 
-Development will begin with fictional demo documents, clearly labelled as demonstration content.
+Initial source content will be clearly labelled fictional demonstration material.
 
 ## Tech stack
 
 - **Frontend:** Next.js App Router, TypeScript, Tailwind CSS
 - **Backend:** Python, FastAPI
-- **Database and search:** Supabase (PostgreSQL), pgvector, full-text search
-- **AI model:** Gemini
-
-The backend, database and AI integrations are planned.
+- **Database/search (planned):** Supabase PostgreSQL, pgvector, full-text search
+- **AI model (planned):** Gemini
 
 ## Getting started
 
-**Prerequisites:** Git and Node.js 22 or newer. Node.js 24 is recommended and recorded in `frontend/.nvmrc`.
+**Prerequisites:** Git, Node.js 22.13+ (24 recommended), Python 3.12+, and uv 0.13.15. Runtime hints are in `frontend/.nvmrc` and `backend/.python-version`; dependency versions are locked.
 
-Clone the repository:
+Start the backend:
 
 ```bash
 git clone https://github.com/shadrackbond/AI-RL-Chatbot.git
-cd AI-RL-Chatbot/frontend
+cd AI-RL-Chatbot/backend
+cp .env.example .env
+uv sync --frozen
+uv run --frozen uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+From the repository root in a **second terminal**, start the frontend:
+
+```bash
+cd frontend
+cp .env.example .env.local
 npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No environment variables or Supabase credentials are needed yet; `frontend/.env.example` records this boundary.
+Open [http://localhost:3000](http://localhost:3000). The footer should show **Service available**. API health is at [http://localhost:8000/health](http://localhost:8000/health), and interactive API documentation is at [http://localhost:8000/docs](http://localhost:8000/docs).
 
-Run checks and a production build from `frontend/`:
+`NEXT_PUBLIC_API_BASE_URL` selects the browser-visible API URL. `CCRI_CORS_ORIGINS` is a JSON list of allowed browser origins, defaulting to localhost/127.0.0.1 on port 3000. Invalid settings fail validation; restart the affected service after changes. No database or model credentials are needed. Keep Gemini keys and Supabase secret credentials server-side.
+
+Health reports API process liveness, not database or model readiness.
+
+## Checks
+
+From `backend/`:
+
+```bash
+uv run --frozen ruff check .
+uv run --frozen pytest -q
+```
+
+From `frontend/`:
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
-npm start
+npm run test:smoke
 ```
 
-Frontend code lives in `frontend/src/app/`. Keep Gemini keys and Supabase secret/service credentials on the server.
+The smoke test starts both services and checks the frontend API helper, health and CORS. Stop existing services on ports 8000 and 3100 first. Use `npm start` to serve a production frontend build.
 
 ## Usage (planned)
 
-1. Open the chat and ask a question, such as **“What documents do I need to apply for an internship?”**
-2. Read the answer and open its citations to check the supporting information.
-3. If the sources cannot answer the question, receive clarification or guidance to an available contact route.
+Ask a question such as **“What documents do I need to apply for an internship?”**, then inspect the answer's citations. Unsupported questions will receive clarification or an available contact route.
 
 ## Roadmap
 
-See the [prioritised GitHub backlog](https://github.com/shadrackbond/AI-RL-Chatbot/issues?q=is%3Aissue%20is%3Aopen) for tasks, acceptance criteria and dependencies. P0 covers the foundation and core chatbot, P1 completes administration and reliability, and P2 covers final validation and handover.
+See the [prioritised backlog](https://github.com/shadrackbond/AI-RL-Chatbot/issues?q=is%3Aissue%20is%3Aopen) for acceptance criteria and dependencies.
 
-- [x] Set up the Next.js and TypeScript frontend.
-- [ ] Set up the FastAPI backend and Supabase database.
-- [ ] Create demo sources and implement document ingestion.
+- [x] Scaffold the frontend and backend.
+- [ ] Configure Supabase and database migrations.
+- [ ] Create demo sources and document ingestion.
 - [ ] Add search, cited chat and source administration.
-- [ ] Test, deploy and publish the demo.
+- [ ] Evaluate, deploy and publish the demo.
 
 ## License
 

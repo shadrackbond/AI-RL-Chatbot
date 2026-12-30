@@ -1,0 +1,28 @@
+[project]
+name = "ccri-chatbot-api"
+version = "0.1.0"
+description = "FastAPI backend for the CCRI research information assistant"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.170.8",
+    "pydantic-settings==2.16.4",
+    "uvicorn==0.58.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
