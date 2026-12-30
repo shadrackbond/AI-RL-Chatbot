@@ -2,7 +2,7 @@
 
 An AI assistant that helps visitors, prospective interns and researchers find research-centre information through answers backed by source citations.
 
-**Status:** Planning stage. Application code, screenshots and a live demo are not available yet.
+**Status:** The frontend scaffold runs locally. Chat, the FastAPI backend and Supabase integration are coming next.
 
 ## Planned features
 
@@ -15,25 +15,38 @@ Development will begin with fictional demo documents, clearly labelled as demons
 
 ## Tech stack
 
-- **Frontend:** Next.js, TypeScript
+- **Frontend:** Next.js App Router, TypeScript, Tailwind CSS
 - **Backend:** Python, FastAPI
 - **Database and search:** Supabase (PostgreSQL), pgvector, full-text search
 - **AI model:** Gemini
 
-These technologies are planned; the application has not been scaffolded yet.
+The backend, database and AI integrations are planned.
 
 ## Getting started
 
-**Prerequisite:** Git.
+**Prerequisites:** Git and Node.js 22 or newer. Node.js 24 is recommended and recorded in `frontend/.nvmrc`.
 
 Clone the repository:
 
 ```bash
 git clone https://github.com/shadrackbond/AI-RL-Chatbot.git
-cd AI-RL-Chatbot
+cd AI-RL-Chatbot/frontend
+npm ci
+npm run dev
 ```
 
-There is no runnable application yet. Required runtime versions, dependency installation, environment variables and startup commands will be added when the frontend and backend are implemented.
+Open [http://localhost:3000](http://localhost:3000). No environment variables or Supabase credentials are needed yet; `frontend/.env.example` records this boundary.
+
+Run checks and a production build from `frontend/`:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm start
+```
+
+Frontend code lives in `frontend/src/app/`. Keep Gemini keys and Supabase secret/service credentials on the server.
 
 ## Usage (planned)
 
@@ -45,7 +58,8 @@ There is no runnable application yet. Required runtime versions, dependency inst
 
 See the [prioritised GitHub backlog](https://github.com/shadrackbond/AI-RL-Chatbot/issues?q=is%3Aissue%20is%3Aopen) for tasks, acceptance criteria and dependencies. P0 covers the foundation and core chatbot, P1 completes administration and reliability, and P2 covers final validation and handover.
 
-- [ ] Set up the frontend, backend and database.
+- [x] Set up the Next.js and TypeScript frontend.
+- [ ] Set up the FastAPI backend and Supabase database.
 - [ ] Create demo sources and implement document ingestion.
 - [ ] Add search, cited chat and source administration.
 - [ ] Test, deploy and publish the demo.
