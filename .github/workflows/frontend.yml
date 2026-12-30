@@ -1,14 +1,16 @@
-name: Frontend checks
+name: Scaffold checks
 
 on:
   pull_request:
     paths:
       - "frontend/**"
+      - "backend/**"
       - ".github/workflows/frontend.yml"
   push:
     branches: [main]
     paths:
       - "frontend/**"
+      - "backend/**"
       - ".github/workflows/frontend.yml"
 
 permissions:
@@ -22,6 +24,7 @@ jobs:
         working-directory: frontend
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      UV_LINK_MODE: copy
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -29,7 +32,19 @@ jobs:
           node-version-file: frontend/.nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: backend/.python-version
+      - run: python -m pip install uv==0.13.15
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: uv run --frozen ruff check .
+        working-directory: backend
+      - run: uv run --frozen pytest -q
+        working-directory: backend
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
+      - run: npm run test:smoke
