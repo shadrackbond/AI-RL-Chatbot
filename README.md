@@ -141,7 +141,7 @@ Demo-corpus results validate demonstration behaviour. They do not establish accu
 
 ## Development roadmap
 
-1. Confirm the requirements and mentor decisions; create a prioritised implementation backlog.
+1. create a prioritised implementation backlog.
 2. Scaffold frontend/backend, local configuration, health endpoint and database migrations.
 3. Create the demo documents and source register.
 4. Implement extraction, traceable passages, repeatable ingestion and focused tests.
