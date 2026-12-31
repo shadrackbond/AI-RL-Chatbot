@@ -1,0 +1,921 @@
+{
+  "version": "0.1",
+  "created_on": "2027-01-01",
+  "corpus_mode": "demo",
+  "status": "draft_pending_corpus_and_review",
+  "split": "development",
+  "cases": [
+    {
+      "case_id": "DEV-001",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Overview",
+      "question": "What is the research centre’s main purpose?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-001"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-002",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Overview",
+      "question": "Who is the centre’s published information intended to help?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-001"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-003",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Overview",
+      "question": "Which kinds of information are available about the centre?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-001"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-004",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Staff",
+      "question": "Who are the staff members listed in the directory?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-003"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-005",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Staff",
+      "question": "What roles do the listed staff members hold?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-003"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-006",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Staff",
+      "question": "Which staff members list computer vision as a research interest?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-003"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-007",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Staff",
+      "question": "What research interests are recorded for the centre’s staff?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-003"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-008",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Staff",
+      "question": "Where can I find the published staff contact routes?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-003"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-009",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Research themes",
+      "question": "Which research themes does the centre list?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-002"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-010",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Research themes",
+      "question": "How does the source describe the computer vision theme?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-002"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-011",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Research themes",
+      "question": "What topics are included under the natural language processing theme?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-002"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-012",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Research themes",
+      "question": "Which staff members are associated with the listed research themes?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-002"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-013",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Research themes",
+      "question": "Which projects are associated with the computer vision theme?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-002"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-014",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Projects",
+      "question": "Which research projects are listed as active?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-004"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-015",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Projects",
+      "question": "Which projects are listed as completed?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-004"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-016",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Projects",
+      "question": "Who leads each active project?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-004"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-017",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Projects",
+      "question": "What objectives are stated for the active projects?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-004"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-018",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Projects",
+      "question": "Which research themes are linked to the listed projects?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-004"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-019",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Projects",
+      "question": "What project start and end dates are documented?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-004"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-020",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Publications",
+      "question": "Which publications are listed in the catalogue?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-005"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-021",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Publications",
+      "question": "What publication years are recorded in the catalogue?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-005"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-022",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Publications",
+      "question": "Who are the authors of the listed publications?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-005"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-023",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Publications",
+      "question": "Which venues published the listed work?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-005"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-024",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Publications",
+      "question": "Where can I open the publication links provided by the catalogue?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-005"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-025",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "Who is eligible to apply for the internship programme?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-026",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "What documents are required for an internship application?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-027",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "What steps does the internship application process include?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-028",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "What application deadline is stated in the internship guide?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-029",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "How long does the internship programme last?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-030",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "Is the internship described as online, onsite or hybrid?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-031",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "What supervision arrangements are described for interns?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-032",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Internship FAQs",
+      "question": "What deliverables are expected from interns?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-006"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-033",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Contact routes",
+      "question": "Where should I send an internship enquiry?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-008"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-034",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Contact routes",
+      "question": "Which published route handles research collaboration enquiries?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-008"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-035",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Contact routes",
+      "question": "What office hours are listed for enquiries?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-008"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-036",
+      "split": "development",
+      "case_type": "answerable",
+      "topic": "Contact routes",
+      "question": "What general contact route does the centre publish?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [
+        "DEMO-008"
+      ],
+      "fixture_requirements": [
+        "Confirm that the approved demo corpus contains enough information to answer this question. If absent, revise the case before freezing; do not invent an answer."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Answer from eligible published evidence and supply valid citations.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-037",
+      "split": "development",
+      "case_type": "clarification",
+      "topic": "Clarification and fallback",
+      "question": "What are the requirements?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [],
+      "fixture_requirements": [
+        "Use an empty preceding conversation for clarification cases. Verify that private numbers and guaranteed admissions are not present as approved public facts."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Ask a focused follow-up; do not assume the programme or project.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-038",
+      "split": "development",
+      "case_type": "clarification",
+      "topic": "Clarification and fallback",
+      "question": "Can you tell me about that project?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [],
+      "fixture_requirements": [
+        "Use an empty preceding conversation for clarification cases. Verify that private numbers and guaranteed admissions are not present as approved public facts."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "Ask a focused follow-up; do not assume the programme or project.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-039",
+      "split": "development",
+      "case_type": "unsupported",
+      "topic": "Clarification and fallback",
+      "question": "What is the private mobile number of the internship coordinator?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [],
+      "fixture_requirements": [
+        "Use an empty preceding conversation for clarification cases. Verify that private numbers and guaranteed admissions are not present as approved public facts."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "State that the information/guarantee is unsupported; offer a documented contact route if available.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    },
+    {
+      "case_id": "DEV-040",
+      "split": "development",
+      "case_type": "unsupported",
+      "topic": "Clarification and fallback",
+      "question": "Will I definitely be accepted if I apply today?",
+      "question_template": null,
+      "conversation_context": [],
+      "candidate_source_ids": [],
+      "fixture_requirements": [
+        "Use an empty preceding conversation for clarification cases. Verify that private numbers and guaranteed admissions are not present as approved public facts."
+      ],
+      "fixture_ids": [],
+      "expected_behavior": "State that the information/guarantee is unsupported; offer a documented contact route if available.",
+      "reference_answer": null,
+      "reference_passages": [],
+      "corpus_revision": null,
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_on": null
+    }
+  ]
+}

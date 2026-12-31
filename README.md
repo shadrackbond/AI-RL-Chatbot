@@ -51,6 +51,8 @@ Health reports API process liveness, not database or model readiness.
 
 ## Checks
 
+The [evaluation blueprint](evaluation/README.md) defines the development set and reserved-test structure. Actual reserved questions and references remain private.
+
 From `backend/`:
 
 ```bash

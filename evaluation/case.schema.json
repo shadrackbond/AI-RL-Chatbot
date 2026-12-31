@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CCRI evaluation case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "split",
+    "case_type",
+    "topic",
+    "question",
+    "question_template",
+    "conversation_context",
+    "candidate_source_ids",
+    "fixture_requirements",
+    "fixture_ids",
+    "expected_behavior",
+    "reference_answer",
+    "reference_passages",
+    "corpus_revision",
+    "review_status",
+    "reviewer",
+    "reviewed_on"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^(DEV|RES)-[0-9]{3}$"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "reserved"
+      ]
+    },
+    "case_type": {
+      "enum": [
+        "answerable",
+        "clarification",
+        "unsupported",
+        "outdated_conflicting",
+        "adversarial"
+      ]
+    },
+    "topic": {
+      "type": "string"
+    },
+    "question": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "question_template": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "conversation_context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "candidate_source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fixture_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fixture_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_behavior": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reference_answer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reference_passages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passage_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "source_id",
+          "source_version",
+          "passage_id",
+          "location",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "corpus_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "frozen"
+      ]
+    },
+    "reviewer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "enum": [
+              "reviewed",
+              "frozen"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^{}]+$"
+          },
+          "reference_answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "corpus_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewed_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "enum": [
+              "reviewed",
+              "frozen"
+            ]
+          },
+          "case_type": {
+            "const": "answerable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference_passages": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "enum": [
+              "reviewed",
+              "frozen"
+            ]
+          },
+          "split": {
+            "const": "reserved"
+          },
+          "case_type": {
+            "enum": [
+              "unsupported",
+              "outdated_conflicting",
+              "adversarial"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fixture_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

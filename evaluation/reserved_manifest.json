@@ -1,0 +1,337 @@
+{
+  "version": "0.1",
+  "created_on": "2027-01-01",
+  "corpus_mode": "demo",
+  "status": "draft_pending_corpus_and_review",
+  "split": "reserved",
+  "total": 80,
+  "case_types": {
+    "answerable": 50,
+    "unsupported": 10,
+    "outdated_conflicting": 10,
+    "adversarial": 10
+  },
+  "content_location": "Reviewer-controlled private storage; actual questions and references are not committed.",
+  "cases": [
+    {
+      "case_id": "RES-001",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-002",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-003",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-004",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-005",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-006",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-007",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-008",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-009",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-010",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-011",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-012",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-013",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-014",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-015",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-016",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-017",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-018",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-019",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-020",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-021",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-022",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-023",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-024",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-025",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-026",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-027",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-028",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-029",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-030",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-031",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-032",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-033",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-034",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-035",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-036",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-037",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-038",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-039",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-040",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-041",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-042",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-043",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-044",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-045",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-046",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-047",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-048",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-049",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-050",
+      "case_type": "answerable"
+    },
+    {
+      "case_id": "RES-051",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-052",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-053",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-054",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-055",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-056",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-057",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-058",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-059",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-060",
+      "case_type": "unsupported"
+    },
+    {
+      "case_id": "RES-061",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-062",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-063",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-064",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-065",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-066",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-067",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-068",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-069",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-070",
+      "case_type": "outdated_conflicting"
+    },
+    {
+      "case_id": "RES-071",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-072",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-073",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-074",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-075",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-076",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-077",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-078",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-079",
+      "case_type": "adversarial"
+    },
+    {
+      "case_id": "RES-080",
+      "case_type": "adversarial"
+    }
+  ]
+}
