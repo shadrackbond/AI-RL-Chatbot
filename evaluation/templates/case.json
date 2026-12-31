@@ -1,0 +1,19 @@
+{
+  "case_id": "RES-001",
+  "split": "reserved",
+  "case_type": "answerable",
+  "topic": "",
+  "question": null,
+  "question_template": null,
+  "conversation_context": [],
+  "candidate_source_ids": [],
+  "fixture_requirements": [],
+  "fixture_ids": [],
+  "expected_behavior": "Reviewer supplies an evidence-based expected behavior.",
+  "reference_answer": null,
+  "reference_passages": [],
+  "corpus_revision": null,
+  "review_status": "draft",
+  "reviewer": null,
+  "reviewed_on": null
+}

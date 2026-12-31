@@ -46,3 +46,10 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# Reviewer-controlled evaluation material and private answer logs
+.private-evaluation/
+evaluation/private/
+evaluation/results/
+evaluation/__pycache__/
+evaluation/tests/__pycache__/
