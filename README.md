@@ -2,7 +2,7 @@
 
 An AI assistant that helps visitors, prospective interns and researchers find research-centre information through answers backed by source citations.
 
-**Status:** The Next.js frontend and FastAPI backend run locally, with a service connection check. Chat and Supabase integration are coming next.
+**Status:** The Next.js frontend, FastAPI backend and Supabase database foundation are set up. Document ingestion and cited chat are coming next.
 
 ## Planned features
 
@@ -17,7 +17,7 @@ Initial source content will be clearly labelled fictional demonstration material
 
 - **Frontend:** Next.js App Router, TypeScript, Tailwind CSS
 - **Backend:** Python, FastAPI
-- **Database/search (planned):** Supabase PostgreSQL, pgvector, full-text search
+- **Database/search:** Supabase PostgreSQL, pgvector, full-text search
 - **AI model (planned):** Gemini
 
 ## Getting started
@@ -48,6 +48,8 @@ Open [http://localhost:3000](http://localhost:3000). The footer should show **Se
 `NEXT_PUBLIC_API_BASE_URL` selects the browser-visible API URL. `CCRI_CORS_ORIGINS` is a JSON list of allowed browser origins, defaulting to localhost/127.0.0.1 on port 3000. Invalid settings fail validation; restart the affected service after changes. No database or model credentials are needed. Keep Gemini keys and Supabase secret credentials server-side.
 
 Health reports API process liveness, not database or model readiness.
+
+For local Supabase, hosted migrations and the backend database check, see [database setup](supabase/README.md). Database credentials stay in the backend environment.
 
 ## Checks
 
@@ -81,7 +83,7 @@ Ask a question such as **“What documents do I need to apply for an internship?
 See the [prioritised backlog](https://github.com/shadrackbond/AI-RL-Chatbot/issues?q=is%3Aissue%20is%3Aopen) for acceptance criteria and dependencies.
 
 - [x] Scaffold the frontend and backend.
-- [ ] Configure Supabase and database migrations.
+- [x] Configure Supabase and database migrations.
 - [ ] Create demo sources and document ingestion.
 - [ ] Add search, cited chat and source administration.
 - [ ] Evaluate, deploy and publish the demo.

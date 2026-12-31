@@ -1,0 +1,40 @@
+name: Database checks
+
+on:
+  pull_request:
+    paths: ["supabase/**", "backend/**", ".github/workflows/database.yml"]
+  push:
+    branches: [main]
+    paths: ["supabase/**", "backend/**", ".github/workflows/database.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Disposable local CI database only; no hosted project credentials.
+      CCRI_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      UV_LINK_MODE: copy
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: backend/.python-version
+      - run: python -m pip install uv==0.13.15
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: uv run --frozen python ../supabase/tests/run_database_tests.py --initialize-empty-local
+        working-directory: backend

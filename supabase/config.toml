@@ -1,0 +1,27 @@
+project_id = "ccri-chatbot"
+
+[api]
+enabled = true
+port = 54321
+# The backend-only ccri schema must not be exposed here or in hosted API settings.
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = false
