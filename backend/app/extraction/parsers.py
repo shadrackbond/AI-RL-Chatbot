@@ -18,6 +18,7 @@ from app.extraction.models import (
     MAX_PAGES,
     MAX_TEXT_CHARS,
     MAX_UNITS,
+    DocumentProvenance,
     ExtractionFailure,
     ExtractionReport,
     SourceIdentity,
@@ -63,7 +64,8 @@ def normalize_text(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
-def _pdf(data: bytes, source: SourceIdentity) -> tuple[list[TextUnit], list[str]]:
+def _pdf(data: bytes, provenance: DocumentProvenance) -> tuple[list[TextUnit], list[str]]:
+    source = provenance.source
     if not data.startswith(b"%PDF-"):
         raise ExtractionFailure("MALFORMED_PDF", "Input does not have a PDF header.")
     # Strict mode rejects structural errors instead of silently repairing the document.
@@ -107,7 +109,13 @@ def _pdf(data: bytes, source: SourceIdentity) -> tuple[list[TextUnit], list[str]
                 ordinal=len(units) + 1,
                 text=text,
                 page_number=number,
+                provenance=provenance,
                 citation_location=f"{urldefrag(source.source_uri)[0]}#page={number}",
+                url=(
+                    f"{urldefrag(source.source_uri)[0]}#page={number}"
+                    if urlsplit(source.source_uri).scheme in {"http", "https"}
+                    else None
+                ),
             )
         )
     if not units:
@@ -135,7 +143,8 @@ def _require_url(source: SourceIdentity) -> str:
     return urldefrag(source.source_uri)[0]
 
 
-def _html(data: bytes, source: SourceIdentity) -> tuple[list[TextUnit], list[str]]:
+def _html(data: bytes, provenance: DocumentProvenance) -> tuple[list[TextUnit], list[str]]:
+    source = provenance.source
     url = _require_url(source)
     markup = _decode(data)
     if re.search(r"<!ENTITY\b|<!DOCTYPE\s+[^>]*\[|<\?xml\b", markup, re.I):
@@ -204,6 +213,7 @@ def _html(data: bytes, source: SourceIdentity) -> tuple[list[TextUnit], list[str
             TextUnit(
                 ordinal=len(units) + 1,
                 text=text,
+                provenance=provenance,
                 url=location,
                 heading_path=path,
                 citation_location=f"{location} — {label}",
@@ -245,14 +255,18 @@ def _html(data: bytes, source: SourceIdentity) -> tuple[list[TextUnit], list[str
     return units, ["Static HTML only; JavaScript and external CSS are not rendered."]
 
 
-def _text(data: bytes, source: SourceIdentity) -> tuple[list[TextUnit], list[str]]:
-    url = _require_url(source)
+def _text(data: bytes, provenance: DocumentProvenance) -> tuple[list[TextUnit], list[str]]:
+    source = provenance.source
+    _require_url(source)
+    url = source.source_uri
     text = normalize_text(_decode(data))
     if not text:
         raise ExtractionFailure("EMPTY_DOCUMENT", "Webpage text is empty.")
     if len(text) > MAX_TEXT_CHARS:
         raise ExtractionFailure("LIMIT_EXCEEDED", "Extracted text exceeds the character limit.")
-    return [TextUnit(ordinal=1, text=text, url=url, citation_location=url)], []
+    return [
+        TextUnit(ordinal=1, text=text, provenance=provenance, url=url, citation_location=url)
+    ], []
 
 
 def extract_bytes(data: bytes, input_format: str, source: SourceIdentity) -> ExtractionReport:
@@ -267,7 +281,14 @@ def extract_bytes(data: bytes, input_format: str, source: SourceIdentity) -> Ext
             raise ExtractionFailure("LIMIT_EXCEEDED", "Input exceeds the 10 MiB byte limit.")
         if not data.strip():
             raise ExtractionFailure("EMPTY_INPUT", "Input file is empty.")
-        units, warnings = {"pdf": _pdf, "html": _html, "text": _text}[input_format](data, source)
+        provenance = DocumentProvenance(
+            source=source,
+            content_sha256=digest,
+            input_format=input_format,
+        )
+        units, warnings = {"pdf": _pdf, "html": _html, "text": _text}[input_format](
+            data, provenance
+        )
         return ExtractionReport(
             source=source,
             input_format=input_format,

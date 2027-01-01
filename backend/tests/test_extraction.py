@@ -15,7 +15,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, Num
 from app.extraction import SourceIdentity, preview_file
 from app.extraction import parsers as parser_module
 from app.extraction import preview as preview_module
-from app.extraction.models import MAX_INPUT_BYTES
+from app.extraction.models import MAX_INPUT_BYTES, ExtractionReport, TextUnit
 from app.extraction.parsers import extract_bytes
 
 FIXTURES = Path(__file__).parent / "fixtures" / "extraction"
@@ -413,3 +413,110 @@ def test_cli_refuses_to_overwrite_source(tmp_path):
     )
     assert result.returncode == 2
     assert path.read_bytes() == b"keep this input"
+
+
+@pytest.mark.parametrize("kind", ["pdf", "html", "text"])
+def test_each_detached_unit_preserves_complete_document_provenance(source, kind):
+    data = pdf_bytes() if kind == "pdf" else b"<h1>Heading</h1><p>Source content</p>"
+    report = extract_bytes(data, kind, source)
+    assert report.schema_version == "2"
+    for unit in report.units:
+        # Future chunks may receive a single unit rather than the report envelope.
+        restored = TextUnit.model_validate_json(unit.model_dump_json())
+        assert restored.provenance.source == source
+        assert restored.provenance.content_sha256 == hashlib.sha256(data).hexdigest()
+        assert restored.provenance.input_format == kind
+        assert restored.citation_location == unit.citation_location
+        assert restored.page_number == unit.page_number
+        assert restored.url == unit.url
+    assert ExtractionReport.model_validate_json(report.model_dump_json()) == report
+
+
+def test_pdf_keeps_physical_page_numbers_and_complete_document_identity(source):
+    identity = SourceIdentity(
+        **(
+            source.model_dump()
+            | {
+                "source_uri": "https://ccri.example/guide.pdf?edition=2027#original-location",
+            }
+        )
+    )
+    report = extract_bytes(pdf_bytes(pages=(None, "Page two", None, "Page four")), "pdf", identity)
+    assert [unit.ordinal for unit in report.units] == [1, 2]
+    assert [unit.page_number for unit in report.units] == [2, 4]
+    assert report.units[1].url == "https://ccri.example/guide.pdf?edition=2027#page=4"
+    assert report.units[1].provenance.source.source_uri == identity.source_uri
+
+
+def test_webpage_query_and_real_anchors_survive_without_trusting_canonical_tags(source):
+    identity = SourceIdentity(
+        **(
+            source.model_dump()
+            | {
+                "source_uri": "https://ccri.example/guide?language=en&edition=2027#original",
+            }
+        )
+    )
+    report = extract_bytes(
+        b'<html><head><base href="https://other.example/"><link rel="canonical" '
+        b'href="https://other.example/"></head><body><h1 id="apply">Apply</h1>'
+        b"<p>Use the application guide.</p></body></html>",
+        "html",
+        identity,
+    )
+    assert report.status == "extracted"
+    assert report.units[0].url == "https://ccri.example/guide?language=en&edition=2027#apply"
+    assert report.units[0].provenance.source.source_uri == identity.source_uri
+    copied = extract_bytes(b"Application instructions", "text", identity)
+    assert copied.units[0].url == identity.source_uri
+    assert copied.units[0].citation_location == identity.source_uri
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement"),
+    [
+        ("source_key", "OTHER-SOURCE"),
+        ("version_label", "0.2"),
+        ("corpus_mode", "institutional"),
+        ("title", "Different document"),
+    ],
+)
+def test_report_rejects_units_belonging_to_another_document_identity(source, field, replacement):
+    report = extract_bytes(b"Text content", "text", source).model_dump()
+    report["units"][0]["provenance"]["source"][field] = replacement
+    with pytest.raises(ValidationError, match="Unit provenance"):
+        ExtractionReport.model_validate(report)
+
+
+def test_report_rejects_another_content_revision_and_detached_units_require_provenance(source):
+    report = extract_bytes(b"Text content", "text", source).model_dump()
+    report["units"][0]["provenance"]["content_sha256"] = "b" * 64
+    with pytest.raises(ValidationError, match="Unit provenance"):
+        ExtractionReport.model_validate(report)
+    del report["units"][0]["provenance"]
+    with pytest.raises(ValidationError):
+        TextUnit.model_validate(report["units"][0])
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"page_number": None},
+        {"page_number": 0},
+        {"page_number": -1},
+        {"page_number": 1.5},
+        {"citation_location": "https://other.example/#page=1"},
+        {"url": "https://other.example/#page=1"},
+    ],
+)
+def test_pdf_units_reject_missing_or_inconsistent_page_locations(source, change):
+    unit = extract_bytes(pdf_bytes(), "pdf", source).units[0].model_dump()
+    with pytest.raises(ValidationError):
+        TextUnit.model_validate(unit | change)
+
+
+def test_webpage_units_reject_mismatched_urls_and_pdf_page_numbers(source):
+    unit = extract_bytes(b"<h1>Heading</h1>", "html", source).units[0].model_dump()
+    for change in [{"url": None}, {"url": "https://other.example/"}, {"page_number": 1}]:
+        with pytest.raises(ValidationError):
+            TextUnit.model_validate(unit | change)

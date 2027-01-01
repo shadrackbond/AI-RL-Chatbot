@@ -5,9 +5,9 @@ import { parseExtractionReport, requestExtraction, safeWebLink } from "../src/li
 afterEach(() => mock.restoreAll());
 const source = { source_key: "FIXTURE-001", version_label: "0.1", title: "Fixture", corpus_mode: "demo", source_uri: "https://ccri.example/source" };
 const report = {
-  schema_version: "1", extractor_revision: "ccri-extraction-1", source, input_format: "html",
+  schema_version: "2", extractor_revision: "ccri-extraction-2", source, input_format: "html",
   content_sha256: "a".repeat(64), status: "extracted", publication_status: "unpublished",
-  units: [{ ordinal: 1, text: "<script>not executed</script>", citation_location: source.source_uri, page_number: null, url: source.source_uri, heading_path: [] }], warnings: [], error: null,
+  units: [{ ordinal: 1, text: "<script>not executed</script>", citation_location: source.source_uri, page_number: null, url: source.source_uri, heading_path: [], provenance: { source, input_format: "html", content_sha256: "a".repeat(64) } }], warnings: [], error: null,
 };
 
 test("accepts previews and recorded extraction failures", () => {
@@ -16,9 +16,32 @@ test("accepts previews and recorded extraction failures", () => {
 });
 
 test("rejects malformed contracts and failures with partial text", () => {
-  for (const change of [{ schema_version: "2" }, { publication_status: "published" }, { source: {} }, { units: [{}] }, { units: [] }, { warnings: [1] }, { status: "failed" }]) {
+  for (const change of [{ schema_version: "1" }, { publication_status: "published" }, { source: {} }, { units: [{}] }, { units: [] }, { warnings: [1] }, { status: "failed" }]) {
     assert.throws(() => parseExtractionReport({ ...report, ...change }), /Unexpected extraction response/);
   }
+});
+
+test("rejects detached units with missing or mismatched document provenance", () => {
+  const unit = report.units[0];
+  for (const provenance of [undefined, { ...unit.provenance, content_sha256: "b".repeat(64) },
+    { ...unit.provenance, source: { ...source, version_label: "0.2" } },
+    { ...unit.provenance, source: { ...source, source_key: "ANOTHER-SOURCE" } },
+    { ...unit.provenance, source: { ...source, corpus_mode: "institutional" } }]) {
+    assert.throws(() => parseExtractionReport({ ...report, units: [{ ...unit, provenance }] }), /Unexpected extraction provenance/);
+  }
+});
+
+test("validates PDF page locations and retains complete copied-text URLs", () => {
+  const unit = report.units[0];
+  const pdfUnit = { ...unit, page_number: 3, url: source.source_uri + "#page=3",
+    citation_location: source.source_uri + "#page=3", provenance: { ...unit.provenance, input_format: "pdf" } };
+  assert.equal(parseExtractionReport({ ...report, input_format: "pdf", units: [pdfUnit] }).units[0].page_number, 3);
+  assert.throws(() => parseExtractionReport({ ...report, input_format: "pdf", units: [{ ...pdfUnit, page_number: 0 }] }));
+  const anchored = { ...source, source_uri: source.source_uri + "?lang=en#apply" };
+  const textUnit = { ...unit, url: anchored.source_uri, citation_location: anchored.source_uri,
+    provenance: { ...unit.provenance, source: anchored, input_format: "text" } };
+  assert.equal(parseExtractionReport({ ...report, source: anchored, input_format: "text", units: [textUnit] }).units[0].url, anchored.source_uri);
+  assert.throws(() => parseExtractionReport({ ...report, units: [{ ...unit, url: "https://other.example" }] }));
 });
 
 test("citation links permit only HTTP(S) without embedded credentials", () => {

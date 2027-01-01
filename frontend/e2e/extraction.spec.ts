@@ -49,6 +49,12 @@ test("inspect HTML sections, citations, warnings and download a preview", async 
   expect(saved.source.source_key).toBe("FIXTURE-001");
   expect(saved.publication_status).toBe("unpublished");
   expect(saved.units).toHaveLength(2);
+  expect(saved.schema_version).toBe("2");
+  for (const unit of saved.units) {
+    expect(unit.provenance.source).toEqual(saved.source);
+    expect(unit.provenance.content_sha256).toBe(saved.content_sha256);
+    expect(unit.provenance.input_format).toBe("html");
+  }
 });
 
 test("inspect PDF pages with a content fingerprint when no URL exists", async ({ page }) => {

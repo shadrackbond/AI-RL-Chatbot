@@ -1,12 +1,20 @@
 """Versioned extraction contract shared by previews and future ingestion workers."""
 
 import re
-from typing import Annotated, Literal
-from urllib.parse import urlsplit
+from typing import Annotated, Literal, Self
+from urllib.parse import urldefrag, urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
+Fingerprint = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 
 
 class SourceIdentity(BaseModel):
@@ -44,13 +52,49 @@ class SourceIdentity(BaseModel):
         return value
 
 
+class DocumentProvenance(BaseModel):
+    """Document identity travels with each unit, including outside the report envelope."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    source: SourceIdentity
+    content_sha256: Fingerprint
+    input_format: Literal["pdf", "html", "text"]
+
+
 class TextUnit(BaseModel):
-    ordinal: int
-    text: str
-    citation_location: str
-    page_number: int | None = None
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    ordinal: int = Field(gt=0, strict=True)
+    text: str = Field(min_length=1)
+    provenance: DocumentProvenance
+    citation_location: str = Field(min_length=1)
+    page_number: int | None = Field(default=None, gt=0, strict=True)
     url: str | None = None
     heading_path: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_location(self) -> Self:
+        source_uri = self.provenance.source.source_uri
+        if self.provenance.input_format == "pdf":
+            if self.page_number is None:
+                raise ValueError("PDF units require their original page number")
+            location = f"{urldefrag(source_uri)[0]}#page={self.page_number}"
+            link = location if urlsplit(source_uri).scheme in {"http", "https"} else None
+            if self.citation_location != location or self.url != link:
+                raise ValueError("PDF location does not match its source and page")
+        else:
+            if self.page_number is not None or self.url is None:
+                raise ValueError("Webpage units require a URL and cannot have a PDF page number")
+            if urlsplit(self.url).scheme not in {"http", "https"} or (
+                urldefrag(self.url)[0] != urldefrag(source_uri)[0]
+            ):
+                raise ValueError("Webpage location does not match its original source URL")
+            if self.provenance.input_format == "text" and (
+                self.url != source_uri or self.citation_location != source_uri
+            ):
+                raise ValueError("Copied webpage text must preserve the complete original URL")
+        return self
 
 
 class ExtractionError(BaseModel):
@@ -60,17 +104,41 @@ class ExtractionError(BaseModel):
 
 
 class ExtractionReport(BaseModel):
-    schema_version: Literal["1"] = "1"
-    extractor_revision: Literal["ccri-extraction-1"] = "ccri-extraction-1"
+    schema_version: Literal["2"] = "2"
+    extractor_revision: Literal["ccri-extraction-2"] = "ccri-extraction-2"
     source: SourceIdentity
     input_format: str
-    content_sha256: str | None = None
+    content_sha256: Fingerprint | None = None
     status: Literal["extracted", "failed"]
     # Extraction is not review, ingestion readiness, or publication authority.
     publication_status: Literal["unpublished"] = "unpublished"
     units: list[TextUnit] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     error: ExtractionError | None = None
+
+    @model_validator(mode="after")
+    def check_unit_provenance(self) -> Self:
+        if self.status == "failed":
+            if self.units or self.error is None:
+                raise ValueError("Failed reports require an error and no partial units")
+            return self
+        if not self.units or self.error is not None or self.content_sha256 is None:
+            raise ValueError("Extracted reports require text units and a document fingerprint")
+        for index, unit in enumerate(self.units, 1):
+            if (
+                unit.ordinal != index
+                or unit.provenance.source != self.source
+                or (
+                    unit.provenance.content_sha256 != self.content_sha256
+                    or unit.provenance.input_format != self.input_format
+                )
+            ):
+                raise ValueError("Unit provenance does not match the report's document/version")
+        if self.input_format == "pdf":
+            pages = [unit.page_number for unit in self.units]
+            if pages != sorted(set(pages)):
+                raise ValueError("PDF units must preserve unique pages in source order")
+        return self
 
 
 MAX_INPUT_BYTES = 10 * 1024 * 1024
