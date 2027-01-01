@@ -16,9 +16,14 @@ export type TextUnit = {
   page_number: number | null;
   url: string | null;
   heading_path: string[];
+  provenance: {
+    source: PreviewSource;
+    content_sha256: string;
+    input_format: InputFormat;
+  };
 };
 export type ExtractionReport = {
-  schema_version: "1";
+  schema_version: "2";
   extractor_revision: string;
   source: PreviewSource;
   input_format: string;
@@ -38,10 +43,10 @@ function strings(value: unknown): value is string[] {
 }
 
 export function parseExtractionReport(value: unknown): ExtractionReport {
-  if (!record(value) || value.schema_version !== "1" || value.publication_status !== "unpublished" ||
+  if (!record(value) || value.schema_version !== "2" || value.publication_status !== "unpublished" ||
       !["extracted", "failed"].includes(String(value.status)) ||
       typeof value.extractor_revision !== "string" || typeof value.input_format !== "string" ||
-      !(value.content_sha256 === null || typeof value.content_sha256 === "string") ||
+      !(value.content_sha256 === null || (typeof value.content_sha256 === "string" && /^[a-f0-9]{64}$/.test(value.content_sha256))) ||
       !record(value.source) || !strings(value.warnings) || !Array.isArray(value.units)) {
     throw new Error("Unexpected extraction response.");
   }
@@ -51,12 +56,32 @@ export function parseExtractionReport(value: unknown): ExtractionReport {
   ) || !["demo", "institutional"].includes(String(source.corpus_mode))) {
     throw new Error("Unexpected extraction response.");
   }
-  for (const unit of value.units) {
-    if (!record(unit) || !Number.isInteger(unit.ordinal) || Number(unit.ordinal) < 1 ||
+  for (const [index, unit] of value.units.entries()) {
+    if (!record(unit) || unit.ordinal !== index + 1 ||
         typeof unit.text !== "string" || typeof unit.citation_location !== "string" ||
         !strings(unit.heading_path) || !(unit.url === null || typeof unit.url === "string") ||
         !(unit.page_number === null || (Number.isInteger(unit.page_number) && Number(unit.page_number) > 0))) {
       throw new Error("Unexpected extraction response.");
+    }
+    const provenance = unit.provenance;
+    if (!record(provenance) || !record(provenance.source) || value.content_sha256 === null ||
+        provenance.content_sha256 !== value.content_sha256 || provenance.input_format !== value.input_format ||
+        !["source_key", "version_label", "title", "corpus_mode", "source_uri"].every(
+          (key) => (provenance.source as Record<string, unknown>)[key] === source[key],
+        )) {
+      throw new Error("Unexpected extraction provenance.");
+    }
+    const sourceUri = String(source.source_uri);
+    if (value.input_format === "pdf") {
+      const location = `${sourceUri.split("#")[0]}#page=${unit.page_number}`;
+      const link = /^https?:/i.test(sourceUri) ? location : null;
+      if (unit.page_number === null || unit.url !== link || unit.citation_location !== location) {
+        throw new Error("Unexpected extraction provenance.");
+      }
+    } else if (unit.page_number !== null || !safeWebLink(unit.url as string | null) ||
+        String(unit.url).split("#")[0] !== sourceUri.split("#")[0] ||
+        (value.input_format === "text" && (unit.url !== sourceUri || unit.citation_location !== sourceUri))) {
+      throw new Error("Unexpected extraction provenance.");
     }
   }
   if (value.status === "failed") {
