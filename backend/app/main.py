@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.config import Settings
+from app.extraction.api import create_preview_router
 
 
 class HealthResponse(BaseModel):
@@ -25,9 +26,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=[str(origin).rstrip("/") for origin in config.cors_origins],
         allow_credentials=False,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["Accept", "Content-Type"],
     )
+    api.include_router(create_preview_router(config))
 
     @api.get("/health", response_model=HealthResponse, tags=["health"])
     def health(response: Response) -> HealthResponse:
