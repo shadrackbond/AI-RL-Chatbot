@@ -53,3 +53,6 @@ evaluation/private/
 evaluation/results/
 evaluation/__pycache__/
 evaluation/tests/__pycache__/
+
+# Private extraction previews contain source text; keep them outside Git.
+.private-extraction/

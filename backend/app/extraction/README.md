@@ -1,0 +1,53 @@
+# Text extraction
+
+CCRI-04 provides offline previews for text-based PDFs, saved HTML pages and copied webpage text. It does not fetch URLs, run JavaScript, call a model or write to Supabase. The original source URL is citation metadata only.
+
+From `backend/`, run `uv sync --frozen`. Use a local file path and the source register's stable ID, version and corpus mode:
+
+```bash
+uv run --frozen python -m app.extraction /path/to/document.pdf \
+  --format pdf --source-key DEMO-001 --version 0.1 \
+  --title "Research Centre Overview" --mode demo \
+  --output ../.private-extraction/DEMO-001.json
+```
+
+PDFs use the absolute local file URI unless `--source-uri https://...` is supplied. Each text unit retains its original one-based page number and a `#page=N` citation location, including when a blank page is omitted.
+
+For HTML, save the page locally and supply its original URL. This command uses a small, synthetic fixture; the reserved `.example` URL is never requested:
+
+```bash
+uv run --frozen python -m app.extraction tests/fixtures/extraction/centre.html \
+  --format html --source-key FIXTURE-001 --version 0.1 \
+  --title "Synthetic centre" --mode demo \
+  --source-uri https://ccri.example/overview \
+  --output ../.private-extraction/fixture.json
+```
+
+For copied webpage text, save a UTF-8 `.txt` file and use `--format text` with its original HTTP(S) URL. HTML also requires UTF-8. PDF file extensions do not override the explicit format or PDF-header validation.
+
+The command writes a JSON report on both extraction success and parsing failure. Exit status is `0` for extracted, `1` for a recorded extraction failure and `2` for invalid command arguments or inability to save the report. Existing reports at the specified output path are atomically replaced; the source input cannot be the output path. Reports are private files (mode `0600` on POSIX) and should remain outside Git. Standard output contains only status, unit count and error code.
+
+## Preview contract
+
+Reports contain `schema_version`, `extractor_revision`, `source`, the raw input's `content_sha256`, `input_format`, `status`, `publication_status`, `units`, `warnings` and `error`. Unreadable or oversized files have no complete fingerprint and use `null`. Source identity includes `source_key`, `version_label`, `title`, `corpus_mode` and `source_uri`.
+
+Each unit contains its ordinal, plain text and `citation_location`. PDF units include `page_number`. HTML units include a heading path and URL, with an anchor only when that ID actually exists and is unique. Sections without an anchor retain the page URL plus a section ordinal/heading label. Copied text retains the original URL. Ordinals are preview locations, not database passage IDs; paragraph chunking, idempotent storage and retries belong to CCRI-05.
+
+Every report remains `unpublished`. `extracted` means a preview is available, not that database processing is `ready`, content is approved, or a source may be published. Failed reports contain a stable error code and no partial units. The existing database constraint also rejects publication when `processing_status = 'failed'`, even with approval evidence. This command records errors in JSON; database ingestion-run recording is a separate step.
+
+## Parsing and limits
+
+- PDFs use pinned pypdf in strict mode. Original page order is retained. OCR, encrypted PDFs and automatic repair of malformed PDFs are unsupported. Image/graphics pages without text fail with `OCR_REQUIRED`; wholly blank PDFs fail with `NO_EXTRACTABLE_TEXT`. Blank pages inside text documents produce warnings. Mixed text/image pages may have incomplete image text and need human preview review. Multi-column reading order and tables also need review.
+- HTML uses pinned Beautiful Soup with Python's `html.parser`. It preserves headings, block order, lists and inline text. Scripts, templates, embedded objects, navigation/footer boilerplate, form controls and explicitly hidden subtrees are removed. Comments are excluded. Common missing closing tags are tolerated; non-HTML text, XML/entity declarations and invalid encodings fail. External stylesheets and JavaScript are not rendered. Extracted content is untrusted **plain text**: any future UI must escape it rather than render it as HTML.
+- Limits: 10 MiB input, 100 PDF pages, 10 MiB decoded content stream per PDF page, 1,000,000 extracted characters and 1,000 HTML sections. Limits fail rather than truncate. A separate worker has a 20-second wall-clock timeout. On systems supporting `resource`, it also has 15 CPU seconds and a 512 MiB address-space ceiling. Worker failures are reported explicitly; there is no new public upload endpoint.
+
+Common error codes: `EMPTY_INPUT`, `EMPTY_DOCUMENT`, `MALFORMED_PDF`, `ENCRYPTED_PDF`, `OCR_REQUIRED`, `NO_EXTRACTABLE_TEXT`, `MALFORMED_HTML`, `MALFORMED_TEXT`, `UNSUPPORTED_FORMAT`, `UNSUPPORTED_MARKUP`, `INVALID_ENCODING`, `URL_REQUIRED`, `INPUT_UNAVAILABLE`, `LIMIT_EXCEEDED`, `RESOURCE_LIMIT`, `EXTRACTION_TIMEOUT` and `WORKER_FAILED`.
+
+## Tests
+
+```bash
+uv run --frozen ruff check .
+uv run --frozen pytest -q
+```
+
+Tests create small synthetic PDFs and use the checked-in HTML fixture. They cover page/heading citations, text order, Unicode, active/hidden markup removal, malformed/scanned/encrypted/empty inputs, resource failures, CLI error recording and private report permissions. No reserved test questions or private demo documents are committed. The database suite includes a failed-extraction publication check.
