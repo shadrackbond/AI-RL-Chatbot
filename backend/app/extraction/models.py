@@ -1,5 +1,6 @@
 """Versioned extraction contract shared by previews and future ingestion workers."""
 
+import re
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -20,6 +21,8 @@ class SourceIdentity(BaseModel):
     @field_validator("source_uri")
     @classmethod
     def validate_uri(cls, value: str) -> str:
+        if re.fullmatch(r"urn:ccri-upload:sha256:[a-f0-9]{64}", value):
+            return value
         if any(char.isspace() or ord(char) < 32 for char in value):
             raise ValueError("Source URI must not contain whitespace or control characters")
         try:

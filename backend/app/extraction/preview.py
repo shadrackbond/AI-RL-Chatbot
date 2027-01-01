@@ -40,7 +40,24 @@ def preview_file(path: Path, input_format: str, source: SourceIdentity) -> Extra
         return failed("INPUT_UNAVAILABLE", "Input file could not be read.")
     if len(data) > MAX_INPUT_BYTES:
         return failed("LIMIT_EXCEEDED", "Input exceeds the 10 MiB byte limit.")
+    return preview_bytes(data, input_format, source)
+
+
+def preview_bytes(data: bytes, input_format: str, source: SourceIdentity) -> ExtractionReport:
+    """Preview uploaded bytes without writing source content to disk."""
     digest = hashlib.sha256(data).hexdigest()
+
+    def failed(code: str, message: str) -> ExtractionReport:
+        return ExtractionReport(
+            source=source,
+            input_format=input_format,
+            status="failed",
+            content_sha256=digest,
+            error=ExtractionError(code=code, message=message),
+        )
+
+    if len(data) > MAX_INPUT_BYTES:
+        return failed("LIMIT_EXCEEDED", "Input exceeds the 10 MiB byte limit.")
     payload = json.dumps(
         {
             "source": source.model_dump(),

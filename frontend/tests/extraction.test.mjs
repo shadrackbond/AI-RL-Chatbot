@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { afterEach, mock, test } from "node:test";
+import { parseExtractionReport, requestExtraction, safeWebLink } from "../src/lib/extraction.ts";
+
+afterEach(() => mock.restoreAll());
+const source = { source_key: "FIXTURE-001", version_label: "0.1", title: "Fixture", corpus_mode: "demo", source_uri: "https://ccri.example/source" };
+const report = {
+  schema_version: "1", extractor_revision: "ccri-extraction-1", source, input_format: "html",
+  content_sha256: "a".repeat(64), status: "extracted", publication_status: "unpublished",
+  units: [{ ordinal: 1, text: "<script>not executed</script>", citation_location: source.source_uri, page_number: null, url: source.source_uri, heading_path: [] }], warnings: [], error: null,
+};
+
+test("accepts previews and recorded extraction failures", () => {
+  assert.deepEqual(parseExtractionReport(report), report);
+  assert.equal(parseExtractionReport({ ...report, status: "failed", units: [], error: { code: "EMPTY_INPUT", message: "Empty input", page_number: null } }).status, "failed");
+});
+
+test("rejects malformed contracts and failures with partial text", () => {
+  for (const change of [{ schema_version: "2" }, { publication_status: "published" }, { source: {} }, { units: [{}] }, { units: [] }, { warnings: [1] }, { status: "failed" }]) {
+    assert.throws(() => parseExtractionReport({ ...report, ...change }), /Unexpected extraction response/);
+  }
+});
+
+test("citation links permit only HTTP(S) without embedded credentials", () => {
+  assert.equal(safeWebLink("https://ccri.example/x#section"), "https://ccri.example/x#section");
+  for (const uri of [null, "javascript:alert(1)", "file:///tmp/local.pdf", "urn:ccri-upload:sha256:a", "https://user:pass@ccri.example/"]) {
+    assert.equal(safeWebLink(uri), null);
+  }
+});
+
+test("uploads binary bytes faithfully without cookies or caching", async () => {
+  const fetched = mock.method(globalThis, "fetch", async () => Response.json(report));
+  const bytes = new Uint8Array([0, 127, 128, 255]);
+  await requestExtraction(new File([bytes], "fixture.pdf"), "pdf", source, new AbortController().signal);
+  const [url, options] = fetched.mock.calls[0].arguments;
+  assert.ok(url.endsWith("/extraction/preview"));
+  assert.equal(options.credentials, "omit"); assert.equal(options.cache, "no-store");
+  assert.deepEqual(Buffer.from(JSON.parse(options.body).file_base64, "base64"), Buffer.from(bytes));
+});
+
+test("rejects empty, oversized and cancelled uploads before sending", async () => {
+  const fetched = mock.method(globalThis, "fetch", () => { throw new Error("must not fetch"); });
+  const controller = new AbortController(); controller.abort();
+  await assert.rejects(requestExtraction(new File([], "empty"), "text", source, controller.signal), /containing text/);
+  await assert.rejects(requestExtraction(new File([new Uint8Array(10 * 1024 * 1024 + 1)], "large"), "pdf", source, controller.signal), /10 MiB/);
+  await assert.rejects(requestExtraction(new File(["text"], "file"), "text", source, controller.signal), { name: "AbortError" });
+  assert.equal(fetched.mock.calls.length, 0);
+});
+
+test("reports unavailable preview service", async () => {
+  mock.method(globalThis, "fetch", async () => new Response("disabled", { status: 503 }));
+  await assert.rejects(requestExtraction(new File(["text"], "file"), "text", source, new AbortController().signal), /disabled/);
+});

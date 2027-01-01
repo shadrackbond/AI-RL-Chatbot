@@ -14,7 +14,7 @@ export function parseApiBaseUrl(value: string): string {
   return url.toString().replace(/\/+$/, "");
 }
 
-const apiBaseUrl = parseApiBaseUrl(
+export const apiBaseUrl = parseApiBaseUrl(
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000",
 );
 

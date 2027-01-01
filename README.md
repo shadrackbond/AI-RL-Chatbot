@@ -53,6 +53,8 @@ For local Supabase, hosted migrations and the backend database check, see [datab
 
 To preview PDF, saved HTML or copied webpage text, see [text extraction](backend/app/extraction/README.md). No database or model credentials are required.
 
+For the browser preview, set `CCRI_EXTRACTION_PREVIEW_ENABLED=true` in `backend/.env`, restart the local API, then open [Source preview](http://localhost:3000/sources/preview). Upload a file to inspect its text, citation locations and warnings before ingestion.
+
 ## Checks
 
 The [evaluation blueprint](evaluation/README.md) defines the development set and reserved-test structure. Actual reserved questions and references remain private.

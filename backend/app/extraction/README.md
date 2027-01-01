@@ -1,6 +1,16 @@
 # Text extraction
 
-CCRI-04 provides offline previews for text-based PDFs, saved HTML pages and copied webpage text. It does not fetch URLs, run JavaScript, call a model or write to Supabase. The original source URL is citation metadata only.
+CCRI-04 provides previews for text-based PDFs, saved HTML pages and copied webpage text through the CLI and a local browser screen. It does not fetch URLs, run JavaScript, call a model or write to Supabase. The original source URL is citation metadata only.
+
+## Browser preview
+
+Set `CCRI_EXTRACTION_PREVIEW_ENABLED=true` in `backend/.env`, restart FastAPI bound to `127.0.0.1`, and start the frontend normally. Open `http://localhost:3000/sources/preview` or use **Source preview** in the home navigation. Choose a file, check its source ID/version/title and corpus mode, then select **Preview extraction**. Browse PDF pages or HTML sections, inspect citations and warnings, and optionally download the JSON report. Source edits clear old results; cancellation and superseded requests cannot replace the current preview.
+
+The browser sends uploaded bytes in a bounded JSON request to `POST /extraction/preview`. Files and reports are not stored by the API. A PDF without an original URL receives a `urn:ccri-upload:sha256:<fingerprint>` reference, not an invented source URL. Webpage inputs require their original HTTP(S) URL. Extracted text is displayed as escaped plain text.
+
+This endpoint is **disabled by default** and accepts only loopback clients, a loopback request hostname and an explicitly allowed browser origin. Keep it disabled on public deployments until administrator authentication is available. It allows one active upload/extraction per API process, enforces a 14 MiB encoded request limit and a 10 MiB decoded file limit, and returns `Cache-Control: no-store`. No browser credentials or model keys are needed. Cancelling in the browser discards the result; an already-started parser may continue until its bounded timeout.
+
+## CLI preview
 
 From `backend/`, run `uv sync --frozen`. Use a local file path and the source register's stable ID, version and corpus mode:
 
@@ -51,3 +61,12 @@ uv run --frozen pytest -q
 ```
 
 Tests create small synthetic PDFs and use the checked-in HTML fixture. They cover page/heading citations, text order, Unicode, active/hidden markup removal, malformed/scanned/encrypted/empty inputs, resource failures, CLI error recording and private report permissions. No reserved test questions or private demo documents are committed. The database suite includes a failed-extraction publication check.
+
+Browser tests run against both local services using synthetic inputs. After a frontend build, run from `frontend/`:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Ports 8000 and 3100 must be free. On Linux with a preinstalled Chromium binary, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` can select it. The test runner enables the local preview endpoint only for its test process. Browser screenshots and traces are ignored by Git and can contain source text; do not commit private uploads or test artifacts.

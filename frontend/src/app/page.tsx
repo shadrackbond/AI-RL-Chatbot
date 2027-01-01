@@ -22,6 +22,7 @@ export default function Home() {
             <span>CCRI <span className="font-normal text-slate-600">/ Research assistant</span></span>
           </Link>
           <nav aria-label="Main navigation" className="flex gap-6 text-sm font-medium">
+            <Link href="/sources/preview" className="hover:text-teal-800">Source preview</Link>
             <a href="#explore" className="hover:text-teal-800">Explore</a>
             <a href="https://github.com/shadrackbond/AI-RL-Chatbot" className="hover:text-teal-800">View project <span aria-hidden="true">↗</span></a>
           </nav>

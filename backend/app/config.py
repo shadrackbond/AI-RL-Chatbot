@@ -21,6 +21,7 @@ class Settings(BaseSettings):
         min_length=1,
     )
     database_url: SecretStr | None = Field(default=None, repr=False)
+    extraction_preview_enabled: bool = False
 
     @field_validator("database_url", mode="before")
     @classmethod
