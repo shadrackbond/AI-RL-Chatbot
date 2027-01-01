@@ -63,10 +63,10 @@ test("inspect PDF pages with a content fingerprint when no URL exists", async ({
 test("show extraction failures and clear old reports when metadata changes", async ({ page }) => {
   await openFile(page, "broken.pdf", "%PDF-broken");
   await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("MALFORMED_PDF");
+  await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toContainText("MALFORMED_PDF");
   await expect(page.getByTestId("extracted-text")).toHaveCount(0);
   await page.getByLabel("Source ID", { exact: true }).fill("FIXTURE-002");
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Download JSON" })).toHaveCount(0);
 });
 
@@ -83,7 +83,7 @@ test("recover from network failure without retaining an old preview", async ({ p
   await openFile(page, "copied.txt", "A useful source.");
   await page.route("**/extraction/preview", (route) => route.abort());
   await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Cannot reach");
+  await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toContainText("Cannot reach");
   await page.unroute("**/extraction/preview");
   await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
   await expect(page.getByTestId("extracted-text")).toHaveText("A useful source.");
@@ -103,7 +103,7 @@ test("cancel a pending preview and ignore its late response", async ({ page }) =
   release();
   await expect(page.getByRole("button", { name: "Preview extraction", exact: true })).toBeEnabled();
   await expect(page.getByTestId("extracted-text")).toHaveCount(0);
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toHaveCount(0);
 });
 
 test("mobile layout stays inside the viewport", async ({ page }) => {
