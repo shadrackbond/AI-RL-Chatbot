@@ -2,7 +2,7 @@
 
 An AI assistant that helps visitors, prospective interns and researchers find research-centre information through answers backed by source citations.
 
-**Status:** The Next.js frontend, FastAPI backend and Supabase database foundation are set up. Document ingestion and cited chat are coming next.
+**Status:** The frontend, backend and database foundation are set up. Offline PDF and webpage text extraction is available; database ingestion and cited chat are next.
 
 ## Planned features
 
@@ -51,6 +51,8 @@ Health reports API process liveness, not database or model readiness.
 
 For local Supabase, hosted migrations and the backend database check, see [database setup](supabase/README.md). Database credentials stay in the backend environment.
 
+To preview PDF, saved HTML or copied webpage text, see [text extraction](backend/app/extraction/README.md). No database or model credentials are required.
+
 ## Checks
 
 The [evaluation blueprint](evaluation/README.md) defines the development set and reserved-test structure. Actual reserved questions and references remain private.
@@ -84,7 +86,9 @@ See the [prioritised backlog](https://github.com/shadrackbond/AI-RL-Chatbot/issu
 
 - [x] Scaffold the frontend and backend.
 - [x] Configure Supabase and database migrations.
-- [ ] Create demo sources and document ingestion.
+- [x] Create fictional demo sources and the source register.
+- [x] Add PDF and webpage text extraction previews.
+- [ ] Add passage chunking and database ingestion.
 - [ ] Add search, cited chat and source administration.
 - [ ] Evaluate, deploy and publish the demo.
 

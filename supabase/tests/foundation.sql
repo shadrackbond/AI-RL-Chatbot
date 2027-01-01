@@ -66,6 +66,15 @@ begin
     raise exception 'Approval without evidence was accepted';
   exception when check_violation then null;
   end;
+  -- CCRI-04: a failed extraction cannot be published even with review evidence.
+  begin
+    update ccri.source_versions set processing_status='failed', review_status='approved',
+      reviewed_by=gen_random_uuid(), reviewed_at=now(), approval_evidence='Synthetic test only',
+      publication_status='published', published_by=gen_random_uuid(), published_at=now()
+      where id=version;
+    raise exception 'A failed extraction was published';
+  exception when check_violation then null;
+  end;
   begin
     update ccri.source_versions set content_sha256=repeat('b',64) where id=version;
   exception when raise_exception then caught := true;
