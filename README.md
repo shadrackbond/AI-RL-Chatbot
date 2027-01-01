@@ -2,7 +2,7 @@
 
 An AI assistant that helps visitors, prospective interns and researchers find research-centre information through answers backed by source citations.
 
-**Status:** The frontend, backend and database foundation are set up. Offline PDF and webpage text extraction is available; database ingestion and cited chat are next.
+**Status:** The frontend, backend and database foundation are set up. PDF and webpage extraction previews are available; database ingestion and cited chat are next.
 
 ## Planned features
 
@@ -45,15 +45,47 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). The footer should show **Service available**. API health is at [http://localhost:8000/health](http://localhost:8000/health), and interactive API documentation is at [http://localhost:8000/docs](http://localhost:8000/docs).
 
-`NEXT_PUBLIC_API_BASE_URL` selects the browser-visible API URL. `CCRI_CORS_ORIGINS` is a JSON list of allowed browser origins, defaulting to localhost/127.0.0.1 on port 3000. Invalid settings fail validation; restart the affected service after changes. No database or model credentials are needed. Keep Gemini keys and Supabase secret credentials server-side.
+`NEXT_PUBLIC_API_BASE_URL` selects the browser-visible API URL. `CCRI_CORS_ORIGINS` is a JSON list of allowed browser origins, defaulting to localhost/127.0.0.1 on port 3000. Invalid settings fail validation; restart the affected service after changes. Startup and extraction previews need no database or model credentials. Keep Gemini keys and Supabase secret credentials server-side.
 
 Health reports API process liveness, not database or model readiness.
 
-For local Supabase, hosted migrations and the backend database check, see [database setup](supabase/README.md). Database credentials stay in the backend environment.
+## Database setup
 
-To preview PDF, saved HTML or copied webpage text, see [text extraction](backend/app/extraction/README.md). No database or model credentials are required.
+For a local database, install and start Docker, then run from the repository root:
 
-For the browser preview, set `CCRI_EXTRACTION_PREVIEW_ENABLED=true` in `backend/.env`, restart the local API, then open [Source preview](http://localhost:3000/sources/preview). Upload a file to inspect its text, citation locations and warnings before ingestion.
+```bash
+npx --yes supabase@3.8.0 start
+npx --yes supabase@3.8.0 migration up
+npx --yes supabase@3.8.0 status
+```
+
+Set `CCRI_DATABASE_URL` in `backend/.env` to the PostgreSQL URI shown by the local CLI. For the hosted CCRI development project, use its dashboard **Connect** dialog to obtain a direct or session-pooler URI; URL-encode the password and include `sslmode=require` or stronger. Keep this setting server-side.
+
+Verify the connection from `backend/`:
+
+```bash
+uv run --frozen python -m app.database
+```
+
+A configured database should return `status: ready` and a `vector_version`. `not_configured` means `CCRI_DATABASE_URL` is unset. The check is read-only. The checked-in migrations define the backend-only `ccri` schema and pgvector extension; see [database setup and migrations](supabase/README.md) for local resets, hosted migration steps and database tests.
+
+## Content preparation
+
+1. Prepare text-based PDF, saved HTML or UTF-8 TXT files, up to **10 MiB** each. HTML/TXT sources need their original HTTP(S) URL; the extractor does not fetch webpages or perform OCR.
+2. Record the source ID, title, category, owner, version/date, source location and review/publication status in the source register. Choose one canonical file per source/version. Label fictional material **demo** and leave unknown owners unassigned.
+3. Set `CCRI_EXTRACTION_PREVIEW_ENABLED=true` in `backend/.env`, restart the local API and open [Source preview](http://localhost:3000/sources/preview). Inspect text order, page/URL citations, warnings and errors; download the JSON report if needed. The upload endpoint is for local development and is disabled by default.
+
+Alternatively, try the checked-in synthetic HTML fixture from `backend/`:
+
+```bash
+uv run --frozen python -m app.extraction tests/fixtures/extraction/centre.html \
+  --format html --source-key FIXTURE-001 --version 0.1 \
+  --title "Synthetic centre" --mode demo \
+  --source-uri https://ccri.example/overview \
+  --output ../.private-extraction/fixture.json
+```
+
+Check the report's `status`; failures include an error code and recovery suggestion. Previews preserve document/version identity and citation locations but do **not** chunk, ingest, approve or publish content. Keep drafts unpublished until review and explicit publication are recorded. Keep private documents and reports outside Git; `.private-extraction/` is ignored. See [text extraction](backend/app/extraction/README.md) for supported inputs, limits and error handling.
 
 ## Checks
 
