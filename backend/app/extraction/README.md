@@ -35,13 +35,13 @@ uv run --frozen python -m app.extraction tests/fixtures/extraction/centre.html \
 
 For copied webpage text, save a UTF-8 `.txt` file and use `--format text` with its original HTTP(S) URL. HTML also requires UTF-8. PDF file extensions do not override the explicit format or PDF-header validation.
 
-The command writes a JSON report on both extraction success and parsing failure. Exit status is `0` for extracted, `1` for a recorded extraction failure and `2` for invalid command arguments or inability to save the report. Existing reports at the specified output path are atomically replaced; the source input cannot be the output path. Reports are private files (mode `0600` on POSIX) and should remain outside Git. Standard output contains only status, unit count and error code.
+The command writes a JSON report on both extraction success and parsing failure. Exit status is `0` for extracted, `1` for a recorded extraction failure and `2` for invalid command arguments or inability to save the report. Existing reports at the specified output path are atomically replaced; the source input cannot be the output path. Reports are private files (mode `0600` on POSIX) and should remain outside Git. Standard output contains status, unit count, error code and safe error/recovery messages; it never includes source text or parser tracebacks.
 
 ## Preview contract
 
 Reports contain `schema_version`, `extractor_revision`, `source`, the raw input's `content_sha256`, `input_format`, `status`, `publication_status`, `units`, `warnings` and `error`. Unreadable or oversized files have no complete fingerprint and use `null`. Source identity includes `source_key`, `version_label`, `title`, `corpus_mode` and `source_uri`.
 
-**Schema 2 / `ccri-extraction-2`:** every text unit also carries `provenance`, containing the complete `source` identity, `content_sha256` and `input_format`. A detached unit therefore retains its document identity alongside its own `page_number`, `url`, heading path and citation location. Corpus mode plus source key identifies the registered source; version label and fingerprint identify the exact extracted revision. These are register identities, not invented database UUIDs. Failed reports have no units.
+**Schema 2 / `ccri-extraction-3`:** every text unit also carries `provenance`, containing the complete `source` identity, `content_sha256` and `input_format`. A detached unit therefore retains its document identity alongside its own `page_number`, `url`, heading path and citation location. Corpus mode plus source key identifies the registered source; version label and fingerprint identify the exact extracted revision. These are register identities, not invented database UUIDs. Failed reports have no units.
 
 Reports reject units from a different source, version, corpus mode, file fingerprint or input format. PDF units require positive physical page numbers, preserved even when blank pages are omitted; their HTTP(S) URLs include `#page=N`. Local-file and uploaded-content references stay non-clickable. Webpage URLs retain their query strings, HTML uses only actual unique anchors, and copied webpage text retains the original fragment too. HTML canonical/base tags cannot replace the user-supplied source URL.
 
@@ -58,6 +58,25 @@ Every report remains `unpublished`. `extracted` means a preview is available, no
 - Limits: 10 MiB input, 100 PDF pages, 10 MiB decoded content stream per PDF page, 1,000,000 extracted characters and 1,000 HTML sections. Limits fail rather than truncate. A separate worker has a 20-second wall-clock timeout. On systems supporting `resource`, it also has 15 CPU seconds and a 512 MiB address-space ceiling. Worker failures are reported explicitly; there is no new public upload endpoint.
 
 Common error codes: `EMPTY_INPUT`, `EMPTY_DOCUMENT`, `MALFORMED_PDF`, `ENCRYPTED_PDF`, `OCR_REQUIRED`, `NO_EXTRACTABLE_TEXT`, `MALFORMED_HTML`, `MALFORMED_TEXT`, `UNSUPPORTED_FORMAT`, `UNSUPPORTED_MARKUP`, `INVALID_ENCODING`, `URL_REQUIRED`, `INPUT_UNAVAILABLE`, `LIMIT_EXCEEDED`, `RESOURCE_LIMIT`, `EXTRACTION_TIMEOUT` and `WORKER_FAILED`.
+
+## Errors and recovery
+
+Every recorded extraction error has a stable `code`, a safe `message`, an optional PDF `page_number`, and a `suggestion` explaining the next step. The preview shows this guidance, and failed JSON downloads retain it. This is an additive schema 2 field; extractor revision 3 identifies the stricter file/content checks.
+
+| Problem | Result | Next step |
+| --- | --- | --- |
+| Empty, whitespace-only or invisible-only text | `EMPTY_INPUT` / `EMPTY_DOCUMENT` | Choose a source containing visible text. |
+| PDF with no usable text | `NO_EXTRACTABLE_TEXT` / `OCR_REQUIRED` | Use a text-based copy or run OCR first. |
+| Word, image or archive input | `UNSUPPORTED_FORMAT` | Export PDF, saved HTML or UTF-8 TXT. |
+| PDF declared as webpage text | `FORMAT_MISMATCH` | Select the PDF input format. |
+| Damaged PDF or unusable HTML | `MALFORMED_PDF` / `MALFORMED_HTML` | Re-export the original document or page. |
+| Locked PDF | `ENCRYPTED_PDF` | Ask the owner for an unlocked, text-based copy. |
+| Invalid text encoding | `INVALID_ENCODING` | Save the source as UTF-8. |
+| Size, memory or time limit | `LIMIT_EXCEEDED` / `RESOURCE_LIMIT` / `EXTRACTION_TIMEOUT` | Try a smaller source file. |
+
+The browser accepts `.pdf`, `.html`, `.htm` and `.txt`; unsupported extensions and empty files are blocked before upload, including after metadata edits. The backend independently detects common unsupported binary signatures, so a renamed document is not silently read as text. Binary detection supplements format validation; it is not a complete file-identification service.
+
+Parsing failures return HTTP 200 with a **failed preview report**, not a successful extraction. Unsupported declared formats also produce an inspectable failed report. Invalid requests, source details, uploads, local-access restrictions or service availability use HTTP 4xx/5xx with `detail: {code, message, suggestion}`. Clients must inspect `report.status`, not just the HTTP status. Failed reports have no partial text units and remain unpublished; no automatic ingestion or publication follows a retry.
 
 ## Tests
 

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { afterEach, mock, test } from "node:test";
-import { parseExtractionReport, requestExtraction, safeWebLink } from "../src/lib/extraction.ts";
+import { inferInputFormat, parseExtractionReport, requestExtraction, safeWebLink, validateExtractionFile } from "../src/lib/extraction.ts";
 
 afterEach(() => mock.restoreAll());
 const source = { source_key: "FIXTURE-001", version_label: "0.1", title: "Fixture", corpus_mode: "demo", source_uri: "https://ccri.example/source" };
 const report = {
-  schema_version: "2", extractor_revision: "ccri-extraction-2", source, input_format: "html",
+  schema_version: "2", extractor_revision: "ccri-extraction-3", source, input_format: "html",
   content_sha256: "a".repeat(64), status: "extracted", publication_status: "unpublished",
   units: [{ ordinal: 1, text: "<script>not executed</script>", citation_location: source.source_uri, page_number: null, url: source.source_uri, heading_path: [], provenance: { source, input_format: "html", content_sha256: "a".repeat(64) } }], warnings: [], error: null,
 };
@@ -64,13 +64,39 @@ test("uploads binary bytes faithfully without cookies or caching", async () => {
 test("rejects empty, oversized and cancelled uploads before sending", async () => {
   const fetched = mock.method(globalThis, "fetch", () => { throw new Error("must not fetch"); });
   const controller = new AbortController(); controller.abort();
-  await assert.rejects(requestExtraction(new File([], "empty"), "text", source, controller.signal), /containing text/);
+  await assert.rejects(requestExtraction(new File([], "empty.txt"), "text", source, controller.signal), /empty/);
   await assert.rejects(requestExtraction(new File([new Uint8Array(10 * 1024 * 1024 + 1)], "large"), "pdf", source, controller.signal), /10 MiB/);
-  await assert.rejects(requestExtraction(new File(["text"], "file"), "text", source, controller.signal), { name: "AbortError" });
+  await assert.rejects(requestExtraction(new File(["text"], "file.txt"), "text", source, controller.signal), { name: "AbortError" });
   assert.equal(fetched.mock.calls.length, 0);
 });
 
 test("reports unavailable preview service", async () => {
   mock.method(globalThis, "fetch", async () => new Response("disabled", { status: 503 }));
-  await assert.rejects(requestExtraction(new File(["text"], "file"), "text", source, new AbortController().signal), /disabled/);
+  await assert.rejects(requestExtraction(new File(["text"], "file.txt"), "text", source, new AbortController().signal), /disabled/);
+});
+
+test("recognises supported suffixes and blocks unsupported uploads before sending", async () => {
+  assert.equal(inferInputFormat("Guide.PDF"), "pdf");
+  assert.equal(inferInputFormat("guide.htm"), "html");
+  assert.equal(inferInputFormat("copied.txt"), "text");
+  const fetched = mock.method(globalThis, "fetch", () => { throw new Error("must not fetch"); });
+  for (const name of ["document.docx", "archive.zip", "photo.png", "extensionless"]) {
+    const file = new File(["synthetic"], name);
+    assert.equal(inferInputFormat(name), null);
+    assert.match(validateExtractionFile(file), /unsupported/);
+    await assert.rejects(requestExtraction(file, "text", source, new AbortController().signal), /Export/);
+  }
+  assert.equal(fetched.mock.calls.length, 0);
+});
+
+test("uses structured API recovery guidance for request errors", async () => {
+  mock.method(globalThis, "fetch", async () => Response.json({ detail: {
+    code: "URL_REQUIRED", message: "Original URL is missing.", suggestion: "Enter the original HTTP(S) webpage URL.",
+  } }, { status: 422 }));
+  await assert.rejects(requestExtraction(new File(["text"], "file.txt"), "text", source, new AbortController().signal), /Original URL is missing.*Enter the original HTTP/);
+});
+
+test("turns malformed service responses into safe recovery messages", async () => {
+  mock.method(globalThis, "fetch", async () => new Response("<html>proxy failed</html>"));
+  await assert.rejects(requestExtraction(new File(["text"], "file.txt"), "text", source, new AbortController().signal), /unreadable response.*Retry/);
 });

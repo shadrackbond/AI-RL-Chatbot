@@ -12,7 +12,7 @@ async function openFile(page: Page, name: string, content: string | Buffer) {
   if (!name.endsWith(".pdf")) await page.getByLabel("Original source URL").fill("https://ccri.example/overview");
 }
 
-function pdfFixture() {
+function pdfFixture(empty = false) {
   const stream = (text: string) => {
     const content = `BT /F1 12 Tf 30 750 Td (${text}) Tj ET`;
     return `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
@@ -23,7 +23,7 @@ function pdfFixture() {
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    stream("First synthetic page"), stream("Second synthetic page"),
+    stream(empty ? "" : "First synthetic page"), stream(empty ? "" : "Second synthetic page"),
   ];
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
@@ -70,6 +70,7 @@ test("show extraction failures and clear old reports when metadata changes", asy
   await openFile(page, "broken.pdf", "%PDF-broken");
   await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
   await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toContainText("MALFORMED_PDF");
+  await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toContainText("export a fresh PDF");
   await expect(page.getByTestId("extracted-text")).toHaveCount(0);
   await page.getByLabel("Source ID", { exact: true }).fill("FIXTURE-002");
   await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toHaveCount(0);
@@ -118,4 +119,42 @@ test("mobile layout stays inside the viewport", async ({ page }) => {
   await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
   await expect(page.getByTestId("extracted-text")).toHaveText("A useful source.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("unsupported files stay blocked after editing metadata and recover with a supported file", async ({ page }) => {
+  let uploads = 0;
+  page.on("request", (request) => { if (request.url().endsWith("/extraction/preview") && request.method() === "POST") uploads++; });
+  await openFile(page, "document.docx", "synthetic unsupported document");
+  const alert = page.getByRole("region", { name: "Extraction preview" }).getByRole("alert");
+  await expect(alert).toContainText("unsupported");
+  await expect(page.getByRole("button", { name: "Preview extraction", exact: true })).toBeDisabled();
+  await page.getByLabel("Source ID", { exact: true }).fill("FIXTURE-002");
+  await expect(alert).toContainText("Export");
+  expect(uploads).toBe(0);
+  await page.getByLabel("Source file", { exact: true }).setInputFiles({ name: "valid.txt", mimeType: "text/plain", buffer: Buffer.from("Useful text.") });
+  await expect(alert).toHaveCount(0);
+  await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
+  await expect(page.getByTestId("extracted-text")).toHaveText("Useful text.");
+});
+
+test("empty files show a specific message before any upload", async ({ page }) => {
+  await openFile(page, "empty.txt", "");
+  await expect(page.getByRole("region", { name: "Extraction preview" }).getByRole("alert")).toContainText("file is empty");
+  await expect(page.getByRole("button", { name: "Preview extraction", exact: true })).toBeDisabled();
+});
+
+test("PDFs without text show OCR guidance and a downloadable failure report", async ({ page }) => {
+  await openFile(page, "blank.pdf", pdfFixture(true));
+  await page.getByRole("button", { name: "Preview extraction", exact: true }).click();
+  const alert = page.getByRole("region", { name: "Extraction preview" }).getByRole("alert");
+  await expect(alert).toContainText("No readable text found");
+  await expect(alert).toContainText("OCR");
+  await expect(page.getByTestId("extracted-text")).toHaveCount(0);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download JSON" }).click();
+  const file = await (await pending).path();
+  const report = JSON.parse(await readFile(file!, "utf-8"));
+  expect(report.status).toBe("failed"); expect(report.units).toEqual([]);
+  expect(report.error.suggestion).toContain("OCR");
+  expect(report.publication_status).toBe("unpublished");
 });
