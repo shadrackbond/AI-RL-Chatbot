@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
+from app.extraction.errors import suggestion_for
 from app.extraction.models import MAX_INPUT_BYTES, ExtractionReport, Label, SourceIdentity
 from app.extraction.preview import preview_bytes
 
@@ -32,12 +33,30 @@ class UploadSource(BaseModel):
 class PreviewUpload(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     source: UploadSource
-    input_format: Literal["pdf", "html", "text"]
+    input_format: str = Field(min_length=1, max_length=32)
     file_base64: str
 
 
-def reject(status: int, detail: str) -> None:
-    raise HTTPException(status, detail, headers={"Cache-Control": "no-store"})
+def reject(status: int, message: str, code: str | None = None) -> None:
+    code = code or {
+        400: "INVALID_REQUEST",
+        403: "PREVIEW_FORBIDDEN",
+        408: "UPLOAD_TIMEOUT",
+        413: "REQUEST_TOO_LARGE",
+        415: "UNSUPPORTED_REQUEST",
+        422: "INVALID_REQUEST",
+        429: "PREVIEW_BUSY",
+        503: "PREVIEW_DISABLED",
+    }.get(status, "INVALID_REQUEST")
+    raise HTTPException(
+        status,
+        {
+            "code": code,
+            "message": message,
+            "suggestion": suggestion_for(code),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 def create_preview_router(settings: Settings) -> APIRouter:
@@ -90,20 +109,20 @@ def create_preview_router(settings: Settings) -> APIRouter:
             try:
                 data = base64.b64decode(upload.file_base64, validate=True)
             except (ValueError, binascii.Error):
-                reject(422, "Invalid file encoding.")
+                reject(422, "Invalid file encoding.", "INVALID_FILE_ENCODING")
             if len(data) > MAX_INPUT_BYTES:
                 reject(413, "File exceeds the 10 MiB limit.")
             source_fields = upload.source.model_dump()
             if not source_fields["source_uri"]:
-                if upload.input_format != "pdf":
-                    reject(422, "Webpage inputs require the original HTTP(S) URL.")
+                if upload.input_format in {"html", "text"}:
+                    reject(422, "Webpage inputs require the original HTTP(S) URL.", "URL_REQUIRED")
                 source_fields["source_uri"] = (
                     "urn:ccri-upload:sha256:" + hashlib.sha256(data).hexdigest()
                 )
             try:
                 source = SourceIdentity.model_validate(source_fields)
             except ValidationError:
-                reject(422, "Invalid source URL or identity.")
+                reject(422, "Invalid source URL or identity.", "INVALID_SOURCE")
             return await run_in_threadpool(preview_bytes, data, upload.input_format, source)
 
     return router

@@ -32,8 +32,30 @@ export type ExtractionReport = {
   publication_status: "unpublished";
   units: TextUnit[];
   warnings: string[];
-  error: { code: string; message: string; page_number: number | null } | null;
+  error: { code: string; message: string; page_number: number | null; suggestion?: string | null } | null;
 };
+
+export function inferInputFormat(filename: string): InputFormat | null {
+  const suffix = filename.split(".").pop()?.toLowerCase();
+  return suffix === "pdf" ? "pdf" : suffix === "html" || suffix === "htm" ? "html"
+    : suffix === "txt" ? "text" : null;
+}
+
+export function validateExtractionFile(file: File): string | null {
+  if (!file.size) return "This file is empty. Choose a non-empty PDF, HTML or TXT file.";
+  if (file.size > MAX_FILE_BYTES) return "Choose a file no larger than 10 MiB.";
+  if (!inferInputFormat(file.name)) return "This file type is unsupported. Export it as PDF, saved HTML or UTF-8 TXT first.";
+  return null;
+}
+
+export function extractionFailureTitle(code: string): string {
+  if (["EMPTY_INPUT", "EMPTY_DOCUMENT", "NO_EXTRACTABLE_TEXT"].includes(code)) return "No readable text found";
+  if (code === "OCR_REQUIRED") return "This PDF needs OCR";
+  if (code === "UNSUPPORTED_FORMAT") return "Unsupported file type";
+  if (code === "ENCRYPTED_PDF") return "This PDF is locked";
+  if (["MALFORMED_PDF", "MALFORMED_HTML", "MALFORMED_TEXT", "INVALID_ENCODING"].includes(code)) return "This file could not be read";
+  return "Extraction needs attention";
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -86,6 +108,7 @@ export function parseExtractionReport(value: unknown): ExtractionReport {
   }
   if (value.status === "failed") {
     if (value.units.length || !record(value.error) || typeof value.error.code !== "string" ||
+        !(value.error.suggestion === undefined || value.error.suggestion === null || typeof value.error.suggestion === "string") ||
         typeof value.error.message !== "string" || !(value.error.page_number === null ||
         (Number.isInteger(value.error.page_number) && Number(value.error.page_number) > 0))) {
       throw new Error("Unexpected extraction response.");
@@ -108,8 +131,8 @@ export function safeWebLink(uri: string | null): string | null {
 export async function requestExtraction(
   file: File, inputFormat: InputFormat, source: PreviewSource, signal: AbortSignal,
 ): Promise<ExtractionReport> {
-  if (file.size > MAX_FILE_BYTES) throw new Error("Choose a file no larger than 10 MiB.");
-  if (!file.size) throw new Error("Choose a file containing text.");
+  const fileProblem = validateExtractionFile(file);
+  if (fileProblem) throw new Error(fileProblem);
   const bytes = new Uint8Array(await file.arrayBuffer());
   signal.throwIfAborted();
   // Chunk conversion to avoid spreading a large file onto the JavaScript call stack.
@@ -124,8 +147,17 @@ export async function requestExtraction(
     signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
   });
   if (!response.ok) {
+    let body: unknown;
+    try { body = await response.json(); }
+    catch { /* Older services and proxy errors may return text/HTML. */ }
+    if (record(body) && record(body.detail) && typeof body.detail.message === "string" &&
+        typeof body.detail.suggestion === "string" && body.detail.message.length <= 500 &&
+        body.detail.suggestion.length <= 500) {
+      throw new Error(`${body.detail.message} ${body.detail.suggestion}`);
+    }
     const messages: Record<number, string> = {
       403: "Preview is only available from the local development service.",
+      408: "The upload timed out. Check the connection and retry with a smaller file.",
       413: "This upload exceeds the 10 MiB file limit.",
       422: "Check the source details and original webpage URL, then try again.",
       429: "Another preview is running. Please try again shortly.",
@@ -133,5 +165,9 @@ export async function requestExtraction(
     };
     throw new Error(messages[response.status] ?? "Could not extract this file. Please try again.");
   }
-  return parseExtractionReport(await response.json());
+  let body: unknown;
+  try { body = await response.json(); }
+  catch { throw new Error("The preview service returned an unreadable response. Retry the preview."); }
+  try { return parseExtractionReport(body); }
+  catch { throw new Error("The preview report is incompatible. Update and restart the frontend and backend together."); }
 }

@@ -13,6 +13,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.extraction.errors import suggestion_for
+
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
 Fingerprint = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 
@@ -101,11 +103,18 @@ class ExtractionError(BaseModel):
     code: str
     message: str
     page_number: int | None = None
+    suggestion: str | None = None
+
+    @model_validator(mode="after")
+    def add_recovery_guidance(self) -> Self:
+        if not self.suggestion:
+            self.suggestion = suggestion_for(self.code)
+        return self
 
 
 class ExtractionReport(BaseModel):
     schema_version: Literal["2"] = "2"
-    extractor_revision: Literal["ccri-extraction-2"] = "ccri-extraction-2"
+    extractor_revision: Literal["ccri-extraction-3"] = "ccri-extraction-3"
     source: SourceIdentity
     input_format: str
     content_sha256: Fingerprint | None = None

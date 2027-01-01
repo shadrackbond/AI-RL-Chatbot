@@ -211,6 +211,7 @@ def test_failures_are_explicit_unpublished_and_have_no_partial_units(source, dat
     report = extract_bytes(data, kind, source)
     assert report.status == "failed"
     assert report.error.code == code
+    assert report.error.suggestion
     assert report.units == []
     assert report.publication_status == "unpublished"
 
@@ -381,6 +382,9 @@ def test_cli_saves_private_preview_or_error_report_without_database(tmp_path, va
     assert report["publication_status"] == "unpublished"
     assert report["source"]["source_uri"] == path.as_uri()
     assert json.loads(result.stdout)["error_code"] == (None if valid else "MALFORMED_PDF")
+    if not valid:
+        assert "fresh PDF" in json.loads(result.stdout)["suggestion"]
+        assert json.loads(result.stdout)["error_message"] == report["error"]["message"]
     if sys.platform != "win32":
         assert output.stat().st_mode & 0o777 == 0o600
 
@@ -520,3 +524,49 @@ def test_webpage_units_reject_mismatched_urls_and_pdf_page_numbers(source):
     for change in [{"url": None}, {"url": "https://other.example/"}, {"page_number": 1}]:
         with pytest.raises(ValidationError):
             TextUnit.model_validate(unit | change)
+
+
+@pytest.mark.parametrize(
+    "signature",
+    [
+        b"PK\x03\x04",
+        b"\x89PNG\r\n\x1a\n",
+        b"\xff\xd8\xff",
+        b"GIF89a\x01\x00",
+        b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",
+        b"{\\rtf1",
+        b"\x7fELF",
+    ],
+)
+@pytest.mark.parametrize("kind", ["pdf", "html", "text"])
+def test_known_binary_formats_are_not_silently_treated_as_text(source, signature, kind):
+    report = extract_bytes(signature + b"synthetic unsupported file", kind, source)
+    assert report.status == "failed"
+    assert report.error.code == "UNSUPPORTED_FORMAT"
+    assert report.error.suggestion.startswith("Export")
+    assert report.units == [] and report.publication_status == "unpublished"
+
+
+@pytest.mark.parametrize("text", ["\u200b\u200d\ufeff", " \n\t "])
+@pytest.mark.parametrize("kind", ["html", "text"])
+def test_invisible_only_documents_are_missing_text(source, text, kind):
+    content = f"<p>{text}</p>" if kind == "html" else text
+    report = extract_bytes(content.encode(), kind, source)
+    assert report.status == "failed"
+    assert report.error.code in {"EMPTY_INPUT", "EMPTY_DOCUMENT"}
+    assert report.error.suggestion
+    assert report.units == []
+
+
+@pytest.mark.parametrize("kind", ["html", "text"])
+def test_pdf_syntax_cannot_be_accepted_as_webpage_text(source, kind):
+    report = extract_bytes(pdf_bytes(), kind, source)
+    assert report.error.code == "FORMAT_MISMATCH"
+    assert "Select PDF" in report.error.suggestion
+    assert report.units == []
+
+
+def test_plain_text_can_describe_a_file_signature(source):
+    report = extract_bytes(b"GIF89a is an image format.", "text", source)
+    assert report.status == "extracted"
+    assert report.units[0].text == "GIF89a is an image format."

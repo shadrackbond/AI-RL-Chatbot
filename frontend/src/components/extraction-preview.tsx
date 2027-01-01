@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { MAX_FILE_BYTES, requestExtraction, safeWebLink } from "@/lib/extraction";
+import { extractionFailureTitle, inferInputFormat, requestExtraction, safeWebLink, validateExtractionFile } from "@/lib/extraction";
 import type { ExtractionReport, InputFormat } from "@/lib/extraction";
 
 const field = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm";
@@ -33,10 +33,8 @@ export function ExtractionPreview() {
   function chooseFile(next: File | null) {
     invalidate(); setFile(next);
     if (!next) return;
-    if (next.size > MAX_FILE_BYTES) setError("Choose a file no larger than 10 MiB.");
-    else if (!next.size) setError("Choose a file containing text.");
-    const suffix = next.name.split(".").pop()?.toLowerCase();
-    setFormat(suffix === "pdf" ? "pdf" : ["html", "htm"].includes(suffix ?? "") ? "html" : "text");
+    const inferred = inferInputFormat(next.name);
+    if (inferred) setFormat(inferred);
     setTitle(next.name.replace(/\.[^.]+$/, "").replaceAll("_", " ").slice(0, 256));
   }
 
@@ -55,7 +53,11 @@ export function ExtractionPreview() {
       if (sequence.current === current) setReport(result);
     } catch (cause) {
       if (sequence.current === current && !controller.signal.aborted) {
-        setError(cause instanceof Error && cause.name !== "TypeError" ? cause.message
+        setError(cause instanceof Error && cause.name === "TimeoutError"
+          ? "The preview timed out. Try a smaller file or retry."
+          : cause instanceof Error && cause.name === "NotReadableError"
+          ? "The selected file could not be read. Choose it again or export a fresh copy."
+          : cause instanceof Error && cause.name !== "TypeError" ? cause.message
           : "Cannot reach the preview service. Check the connection and try again.");
       }
     } finally {
@@ -73,6 +75,7 @@ export function ExtractionPreview() {
 
   const unit = report?.units[selected];
   const citationLink = safeWebLink(unit?.url ?? null);
+  const fileProblem = file ? validateExtractionFile(file) : null;
   return (
     <div className="grid items-start gap-6 pb-16 lg:grid-cols-[340px_minmax(0,1fr)]">
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -97,9 +100,9 @@ export function ExtractionPreview() {
         <label className={`${label} mt-5`}>Original source URL{format === "pdf" && <span className="font-normal text-slate-500"> (optional)</span>}
           <input className={field} type="url" required={format !== "pdf"} value={uri} placeholder="https://…" onChange={(e) => { invalidate(); setUri(e.target.value); }} />
         </label>
-        <p className="mt-2 text-xs leading-5 text-slate-500">A PDF without a URL receives a content fingerprint reference.</p>
+        {format === "pdf" && <p className="mt-2 text-xs leading-5 text-slate-500">A PDF without a URL receives a content fingerprint reference.</p>}
         <div className="mt-6 flex gap-3">
-          <button type="submit" disabled={!file || file.size > MAX_FILE_BYTES || !file.size || loading}
+          <button type="submit" disabled={!file || !!fileProblem || loading}
             className="flex-1 rounded-xl bg-teal-900 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
             {loading ? "Extracting…" : "Preview extraction"}
           </button>
@@ -112,7 +115,7 @@ export function ExtractionPreview() {
           {report && <button onClick={download} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">Download JSON</button>}
         </div>
         <p role="status" className="sr-only">{loading ? "Extracting source text." : report ? (report.status === "extracted" ? `Preview ready: ${report.units.length} text units.` : "Extraction failed.") : "Ready to preview a source."}</p>
-        {error && <div role="alert" className="m-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">{error}</div>}
+        {(error || fileProblem) && <div role="alert" className="m-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">{error || fileProblem}</div>}
         {report ? <div className="p-6">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <span className="rounded-md bg-slate-100 px-2 py-1">{report.source.source_key} · v{report.source.version_label}</span>
@@ -121,7 +124,8 @@ export function ExtractionPreview() {
           </div>
           <h3 className="mt-4 text-xl font-semibold">{report.source.title}</h3>
           {report.error ? <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-            <p className="font-semibold">Extraction needs attention</p><p className="mt-2 leading-6">{report.error.message}</p>
+            <p className="font-semibold">{extractionFailureTitle(report.error.code)}</p><p className="mt-2 leading-6">{report.error.message}</p>
+            <p className="mt-3 leading-6"><span className="font-semibold">What to do next: </span>{report.error.suggestion || "Choose a fresh copy of the source and try again."}</p>
             <p className="mt-2 font-mono text-xs">{report.error.code}{report.error.page_number && ` · Page ${report.error.page_number}`}</p>
           </div> : <>
             <p className="mt-2 text-sm text-slate-500">{report.units.length} {report.input_format === "pdf" ? "text pages" : "text sections"} · {report.units.reduce((sum, part) => sum + part.text.length, 0).toLocaleString()} characters</p>

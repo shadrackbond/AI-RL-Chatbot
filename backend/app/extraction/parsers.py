@@ -56,6 +56,30 @@ BLOCKS = {
 HEADINGS = {f"h{level}" for level in range(1, 7)}
 
 
+def has_readable_text(text: str) -> bool:
+    return any(char.isprintable() and not char.isspace() for char in text)
+
+
+def _reject_unsupported_binary(data: bytes) -> None:
+    # File suffixes and declared formats are not reliable content identification.
+    signatures = (
+        b"PK\x03\x04",
+        b"PK\x05\x06",
+        b"PK\x07\x08",
+        b"\x89PNG\r\n\x1a\n",
+        b"\xff\xd8\xff",
+        b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",
+        b"{\\rtf",
+        b"\x7fELF",
+    )
+    gif_binary = data[:6] in {b"GIF87a", b"GIF89a"} and any(byte < 32 for byte in data[6:13])
+    if data.startswith(signatures) or gif_binary:
+        raise ExtractionFailure(
+            "UNSUPPORTED_FORMAT",
+            "This file contains an unsupported document, archive or image format.",
+        )
+
+
 def normalize_text(text: str) -> str:
     """Keep paragraph order and Unicode while removing nonprinting control characters."""
     text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
@@ -88,7 +112,7 @@ def _pdf(data: bytes, provenance: DocumentProvenance) -> tuple[list[TextUnit], l
                 "LIMIT_EXCEEDED", "PDF page content stream is too large.", number
             )
         text = normalize_text(page.extract_text() or "")
-        if not text:
+        if not has_readable_text(text):
             # Check image references without decoding image bytes. Blank pages are permitted;
             # pages containing image-only content require OCR rather than a partial success.
             resources = page.get("/Resources")
@@ -201,7 +225,7 @@ def _html(data: bytes, provenance: DocumentProvenance) -> tuple[list[TextUnit], 
         nonlocal buffer, total
         text = normalize_text("".join(buffer))
         buffer = []
-        if not text:
+        if not has_readable_text(text):
             return
         total += len(text)
         if total > MAX_TEXT_CHARS or len(units) >= MAX_UNITS:
@@ -260,7 +284,7 @@ def _text(data: bytes, provenance: DocumentProvenance) -> tuple[list[TextUnit], 
     _require_url(source)
     url = source.source_uri
     text = normalize_text(_decode(data))
-    if not text:
+    if not has_readable_text(text):
         raise ExtractionFailure("EMPTY_DOCUMENT", "Webpage text is empty.")
     if len(text) > MAX_TEXT_CHARS:
         raise ExtractionFailure("LIMIT_EXCEEDED", "Extracted text exceeds the character limit.")
@@ -281,6 +305,11 @@ def extract_bytes(data: bytes, input_format: str, source: SourceIdentity) -> Ext
             raise ExtractionFailure("LIMIT_EXCEEDED", "Input exceeds the 10 MiB byte limit.")
         if not data.strip():
             raise ExtractionFailure("EMPTY_INPUT", "Input file is empty.")
+        _reject_unsupported_binary(data)
+        if data.startswith(b"%PDF-") and input_format != "pdf":
+            raise ExtractionFailure(
+                "FORMAT_MISMATCH", "This file is a PDF, but a different input format was selected."
+            )
         provenance = DocumentProvenance(
             source=source,
             content_sha256=digest,
@@ -304,7 +333,12 @@ def extract_bytes(data: bytes, input_format: str, source: SourceIdentity) -> Ext
     except Exception:
         # Never expose parser exceptions containing raw content or local paths.
         code = "MALFORMED_PDF" if input_format == "pdf" else "MALFORMED_TEXT"
-        error = ExtractionFailure(code, "Input could not be parsed safely.").error
+        message = (
+            "This PDF could not be read; it may be damaged or invalid."
+            if input_format == "pdf"
+            else ("This file could not be read as text.")
+        )
+        error = ExtractionFailure(code, message).error
     return ExtractionReport(
         source=source,
         input_format=input_format,

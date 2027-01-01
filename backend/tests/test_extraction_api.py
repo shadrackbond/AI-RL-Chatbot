@@ -105,7 +105,6 @@ def test_upload_boundary_denies_remote_hosts_clients_and_wrong_origins(remote, h
 @pytest.mark.parametrize(
     "change",
     [
-        {"input_format": "docx"},
         {"file_base64": "!not-base64!"},
         {"source": {"source_key": ""}},
     ],
@@ -116,12 +115,34 @@ def test_invalid_requests_do_not_echo_source_contents(client, change):
     assert response.status_code == 422
     assert "file_base64" not in response.text
     assert "Language" not in response.text
+    assert response.json()["detail"]["suggestion"]
+
+
+def test_unsupported_format_returns_an_inspectable_failure(client):
+    value = payload(b"PK\x03\x04synthetic-document", "docx")
+    value["source"]["source_uri"] = None
+    response = post(client, value)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["status"] == "failed" and report["units"] == []
+    assert report["publication_status"] == "unpublished"
+    assert report["error"]["code"] == "UNSUPPORTED_FORMAT"
+    assert "Export" in report["error"]["suggestion"]
+
+
+def test_binary_content_cannot_be_accepted_as_copied_text(client):
+    report = post(client, payload(b"PK\x03\x04synthetic-document", "text")).json()
+    assert report["error"]["code"] == "UNSUPPORTED_FORMAT"
+    assert report["units"] == []
 
 
 def test_html_requires_original_source_url(client):
     value = payload()
     value["source"]["source_uri"] = None
-    assert post(client, value).status_code == 422
+    response = post(client, value)
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "URL_REQUIRED"
+    assert "original HTTP(S)" in response.json()["detail"]["suggestion"]
 
 
 def test_declared_and_streamed_body_limits(client, monkeypatch):

@@ -70,6 +70,8 @@ def main() -> None:
                 "status": report.status,
                 "units": len(report.units),
                 "error_code": report.error.code if report.error else None,
+                "error_message": report.error.message if report.error else None,
+                "suggestion": report.error.suggestion if report.error else None,
             }
         )
     )
